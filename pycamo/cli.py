@@ -15,6 +15,8 @@ COUNTERSHADE_MODES = ["none", "cloudy", "sunny"]
 
 def build_parser():
     parser = argparse.ArgumentParser(description="pycamo v2 — Modular, deterministic camouflage generator.")
+    parser.add_argument("-i", "--interactive", action="store_true",
+                        help="Launch interactive guided prompt instead of passing flags.")
     parser.add_argument("--type", default="fractal", choices=sorted(GENERATOR_REGISTRY.keys()),
                         help="Camouflage algorithm.")
     parser.add_argument("--preset", default="marpat_woodland",
@@ -59,6 +61,18 @@ def build_parser():
                         help="Parallel worker processes for batch/matrix rendering.")
     parser.add_argument("--dry_run", action="store_true",
                         help="Print planned combinations without rendering.")
+    parser.add_argument("--benchmark", action="store_true",
+                        help="Score candidate patterns in --candidates against photos in --examples_dir and build visual_search.html.")
+    parser.add_argument("--candidates", default="output",
+                        help="Directory of generated camo PNGs to benchmark.")
+    parser.add_argument("--silhouette", choices=["panel", "torso", "polygon"], default="torso",
+                        help="Target silhouette used for in-scene compositing.")
+    parser.add_argument("--trials", type=int, default=5,
+                        help="Random placements per (pattern, background) pair.")
+    parser.add_argument("--top", type=int, default=5,
+                        help="Number of top-ranked patterns to save diagnostic contact sheets for.")
+    parser.add_argument("--distance_blur", type=float, default=0.0,
+                        help="Optional Gaussian blur sigma to simulate viewing distance.")
     return parser
 
 
@@ -159,6 +173,24 @@ def build_jobs(args, extracted_palettes):
 
 def main():
     args = build_parser().parse_args()
+    
+    if args.benchmark:
+        from .benchmark import run_benchmark
+        run_benchmark(
+            examples_dir=args.examples_dir,
+            candidates_dir=args.candidates,
+            silhouette=args.silhouette,
+            trials_per_pair=args.trials,
+            top_k=args.top,
+            blur_sigma=args.distance_blur,
+            seed=args.seed if args.seed is not None else 42,
+        )
+        return
+    
+    if args.interactive:
+        from .interactive import run_interactive_wizard
+        args = run_interactive_wizard()
+
     os.makedirs("output", exist_ok=True)
 
     extracted = {}

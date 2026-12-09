@@ -19,13 +19,12 @@ PALETTES = {
     "alpenflage":      ["#C8C3B2", "#A27753", "#4C5F3E", "#883428", "#23201D"],
     "maritime":        ["#BACDD8", "#6A8BA4", "#374C60", "#18232E"],
     "savanna":         ["#80775A", "#485C2C", "#383020"],
-    "martian":         ["#2A1412", "#752E21", "#BD5635", "#D98D63"],
     "nightshade":      ["#4F573E", "#1F2416"],
-    "vice":            ["#1D1135", "#0C92A5", "#FF007F", "#FFD500"],
     "marpat_woodland": ["#5B4E3C", "#393E34", "#262628", "#756C55"],
     "marpat_desert":   ["#9A8E7A", "#8C7C6B", "#726553", "#5C4C38"],
     "marpat_urban":    ["#96918B", "#6C6966", "#5B4E3C", "#262628"],
     "blm_corona":      ["#5C5E42", "#1C1C1C", "#A1907E"],
+    "digital_woodland": ["#0B0B0A", "#6D4A29", "#7E8162", "#3E2918"],
 }
 
 

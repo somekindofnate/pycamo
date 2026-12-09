@@ -132,6 +132,43 @@ def gen_dazzle(width, height, num_colors, rng, beta=1.1, tileable=True, proporti
 
     return cv2.resize(labels, (width, height), interpolation=cv2.INTER_NEAREST)
 
+@register_generator("digital")
+def gen_digital(width, height, num_colors, rng, beta=1.1, tileable=True, proportions=None):
+    """
+    Classic MARPAT/CADPAT-style multi-field digital camouflage.
+    Uses independent anisotropic 1/f fields per color + argmax competition
+    so every color can border every other color without concentric rings.
+    """
+    grid = 72  # Coarse square pixel resolution (try 64-96)
+    horiz_stretch = 1.5
+
+    if proportions is None or len(proportions) != num_colors:
+        defaults = {4: [0.32, 0.28, 0.24, 0.16], 3: [0.42, 0.34, 0.24], 2: [0.60, 0.40]}
+        proportions = defaults.get(num_colors, [1.0 / num_colors] * num_colors)
+
+    scale = grid if tileable else 1.0
+    ky = np.fft.fftfreq(grid)[:, None] * scale
+    kx = np.fft.rfftfreq(grid)[None, :] * scale * horiz_stretch
+    freq = np.sqrt(kx**2 + ky**2).astype(np.float32)
+    freq[0, 0] = 1.0
+
+    # Steeper slope for cohesive macro-blotches
+    amp_filter = np.power(freq, -(beta + 0.55))
+    amp_filter[0, 0] = 0.0
+
+    # Generate one independent field per color
+    fields = np.empty((num_colors, grid, grid), dtype=np.float32)
+    for c in range(num_colors):
+        white = rng.normal(0.0, 1.0, (grid, grid)).astype(np.float32)
+        f = np.fft.irfft2(np.fft.rfft2(white) * amp_filter, s=(grid, grid)).astype(np.float32)
+        f = (f - f.mean()) / (f.std() + 1e-6)
+        # Add subtle high-frequency pixel-level dither for stray 1x1 / 2x1 pixels
+        f += rng.normal(0.0, 0.28, (grid, grid)).astype(np.float32)
+        # Bias each layer by its target proportion
+        fields[c] = f + (proportions[c] * 2.2)
+
+    labels_grid = np.argmax(fields, axis=0).astype(np.uint8)
+    return cv2.resize(labels_grid, (width, height), interpolation=cv2.INTER_NEAREST)
 
 @register_generator("organic")
 def gen_organic(width, height, num_colors, rng, beta=1.1, tileable=True, proportions=None):
