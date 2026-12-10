@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Global Military Camouflage Compendium (1914–2026)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          serif: ['Merriweather', 'serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        },
+        colors: {
+          sand: {
+            50: '#FAF9F6',
+            100: '#F3F1EC',
+            200: '#E5E1D8',
+            300: '#D2CCC0',
+            700: '#5C584F',
+            800: '#3D3A33',
+            900: '#24221E',
+          },
+          olive: {
+            600: '#4A5D3F',
+            700: '#3A4A31',
+            800: '#2A3623',
+            100: '#EBF0E8',
+          },
+          ochre: {
+            600: '#9A6B2F',
+            100: '#F7EFE4',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    background-color: #FAF9F6;
+    color: #24221E;
+    overflow-x: hidden;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 300px;
+    max-height: 360px;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 330px;
+    }
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #F3F1EC;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #D2CCC0;
+    border-radius: 3px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #5C584F;
+  }
+  .swatch-tile {
+    background-size: 100% 100%;
+    transition: transform 0.2s ease;
+  }
+  .swatch-tile:hover {
+    transform: scale(1.03);
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-olive-600 selection:text-white">
+
+<!-- Chosen Palette: Warm Archival Neutral & Tactical Olive (Main BG: #FAF9F6 warm alabaster/sandstone; Cards: #FFFFFF with #E5E1D8 warm stone borders; Primary Text: #24221E deep charcoal; Primary Accent: #3A4A31 muted tactical olive; Secondary Accent: #9A6B2F desert ochre) -->
+
+<!-- Application Structure Plan: 
+  1. Top Navigation & Executive Header: Anchors the user with the core thesis (112 years of camouflage evolution from Cubist art to psychophysical engineering) and provides instant jump-navigation across four functional lenses rather than forcing linear scrolling through 162 rows.
+  2. Macro Analytics & Era Evolution Dashboard (Section 1): Pairs high-level KPI metrics (162 entries, 120 fielded, 42 prototypes, 35+ nations) with two interactive Chart.js visualizations—Era & Status distribution and Structural Family breakdown—plus an interactive Era Deep-Dive switcher that updates qualitative context and technological paradigms (WWI Artists -> WWII Spectral/IR -> Cold War Standardization -> Modern Dual-Scale/Fractal).
+  3. Taxonomy & Procedural Swatch Explorer (Section 2): Translates the report's 9 Structural Pattern Families into an interactive visual matrix. Each family renders a procedural HTML5 Canvas swatch texture alongside its visual mechanism, spatial-frequency behavior, and operational domains, with one-click filtering into the main catalog.
+  4. Interactive Compendium Catalog & Prototype Graveyard (Section 3): Houses the full searchable, filterable database of both Fielded Operational Systems and Unadopted Prototypes. Users can filter by Status (Fielded vs. Prototype), Era, Structural Family, Country, or search keywords, and click any entry to open a rich Inspection Drawer with historical lineage, technical notes, procedural swatch preview, and direct archival links (Camopedia, Wikimedia Commons, US Patents).
+  5. Psychophysics & Empirical Trial Synthesis (Section 4): Distills the report's scientific findings (1/f^beta natural scene slope = 1.08, MARPAT 2.5x detection delay, St. Gaudens' WWI concealment breakdown, wet/dry CIE L* reflectance limits, and why urban T-block/UCP failed) into interactive visualizations and a comparative case-study explorer.
+  Rationale: A non-linear, task-oriented architecture allows researchers, designers, and historians to both grasp macro historical/scientific trends at a glance and interrogate specific patterns or prototypes without getting lost in static multi-page markdown tables.
+-->
+
+<!-- Visualization & Content Choices:
+  1. Era & Adoption Status Stacked Bar Chart -> Goal: Compare operational vs. experimental output across the 4 historical eras -> Method: Chart.js Canvas Stacked Bar -> Interaction: Clicking a bar filters the main catalog to that era -> Justification: Immediately reveals the surge in modern prototypes and Cold War standardization.
+  2. Structural Pattern Families Horizontal Bar Chart -> Goal: Compare prevalence across the 9 structural families -> Method: Chart.js Canvas Horizontal Bar with 16-char label wrapping -> Interaction: Clicking a bar filters the catalog by family -> Justification: Shows dominance of Leaf/Woodland, Digital/Fractal, and Spotted/Fleck lineages.
+  3. St. Gaudens (1918) Field Concealment Effectiveness Donut Chart -> Goal: Inform on foundational WWI tactical concealment metrics -> Method: Chart.js Canvas Doughnut -> Interaction: Hover tooltips detailing 45% site selection, 20% discipline, 20% nets, 15% paint -> Justification: Visually anchors the WWI paradigm shift beyond paint alone.
+  4. Quantitative Psychophysics & Detection Performance Bar Chart -> Goal: Compare empirical performance metrics cited in report (1/f^beta slope comparison, MARPAT detection multiplier, wet-fabric CIE L* darkening window) -> Method: Interactive Chart.js Canvas chart with metric selector -> Interaction: Toggle between Spectral Slope (beta), MARPAT Detection Delay, and Wet L* Drop -> Justification: Makes dense defense-lab numbers intuitive.
+  5. Procedural Canvas Swatch Generator -> Goal: Provide instant visual intuition for every pattern family and catalog entry without external image hotlink failures or SVG -> Method: Vanilla JS HTML5 Canvas 2D procedural rendering tailored to family & color palette -> Justification: Guarantees crisp, zero-broken-image visual swatches across all 162 entries while honoring NO SVG.
+-->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<header class="sticky top-0 z-40 bg-sand-50/95 backdrop-blur border-b border-sand-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded bg-olive-700 text-sand-50 flex items-center justify-center font-mono font-bold text-sm tracking-tighter shadow-sm">
+          1914<br>2026
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-lg sm:text-xl text-sand-900 leading-tight">Global Military Camouflage Compendium</h1>
+          <p class="text-xs text-sand-700">Fielded Systems, Visual Swatches &amp; Unadopted Prototypes (1914–2026)</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium">
+        <a href="#overview" class="px-3 py-1.5 rounded-md text-sand-800 hover:bg-sand-200/70 transition">1. Overview &amp; Eras</a>
+        <a href="#taxonomy" class="px-3 py-1.5 rounded-md text-sand-800 hover:bg-sand-200/70 transition">2. Pattern Taxonomy</a>
+        <a href="#catalog" class="px-3 py-1.5 rounded-md bg-olive-700 text-white hover:bg-olive-800 transition shadow-sm">3. Master Catalog (162)</a>
+        <a href="#science" class="px-3 py-1.5 rounded-md text-sand-800 hover:bg-sand-200/70 transition">4. Psychophysics &amp; Trials</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14">
+
+  <!-- SECTION 1: OVERVIEW & HISTORICAL PARADIGMS -->
+  <section id="overview" class="space-y-6">
+    <div class="bg-white border border-sand-200 rounded-xl p-6 sm:p-8 shadow-sm">
+      <div class="max-w-4xl">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-olive-100 text-olive-800 mb-3">
+          Archival Synthesis &amp; Historical Trajectory
+        </span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-sand-900 mb-4">
+          From Cubist Brushstrokes to Multispectral Psychophysics
+        </h2>
+        <p class="text-sand-800 text-sm sm:text-base leading-relaxed mb-4">
+          This interactive compendium synthesizes over a century of military concealment across <strong>35+ nations and historical polities</strong>, cataloging <strong>162 distinct camouflage entries</strong> (representing 200+ seasonal, regional, and domain sub-variants). Explore how battlefield sensors—from WWI aerial photography and submarine periscopes to WWII infrared optics, Cold War night-vision intensifiers, and modern multispectral arrays—transformed camouflage from fine-art impressionism into spatial-frequency engineering.
+        </p>
+        <p class="text-xs text-sand-700 bg-sand-100/80 border-l-2 border-ochre-600 px-3 py-2 rounded-r">
+          <strong>Archival Methodology Note:</strong> Dates and technical metrics reflect primary government patents (e.g., US 6,805,957 B1), defense technical reports (BLM TN 446, NATO SCI-157), and specialist militaria archives (Camopedia, Wikimedia Commons). Postwar collector designations (such as Waffen-SS foliage names) and entries lacking confirmed service spans or standalone digital swatches are explicitly noted.
+        </p>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="bg-sand-50 border border-sand-200 rounded-lg p-4">
+          <div class="text-xs font-medium text-sand-700 uppercase tracking-wider">Total Cataloged Entries</div>
+          <div class="text-2xl sm:text-3xl font-bold text-sand-900 mt-1 font-mono">162</div>
+          <div class="text-xs text-sand-700 mt-1">200+ regional &amp; seasonal variants</div>
+        </div>
+        <div class="bg-olive-100/60 border border-olive-600/20 rounded-lg p-4">
+          <div class="text-xs font-medium text-olive-800 uppercase tracking-wider">Fielded Operational</div>
+          <div class="text-2xl sm:text-3xl font-bold text-olive-800 mt-1 font-mono">120</div>
+          <div class="text-xs text-olive-700 mt-1">Issued across uniforms, armor, ships &amp; air</div>
+        </div>
+        <div class="bg-ochre-100/60 border border-ochre-600/20 rounded-lg p-4">
+          <div class="text-xs font-medium text-ochre-600 uppercase tracking-wider">Experimental &amp; Prototypes</div>
+          <div class="text-2xl sm:text-3xl font-bold text-ochre-600 mt-1 font-mono">42</div>
+          <div class="text-xs text-sand-700 mt-1">Trial, rejected &amp; unadopted systems</div>
+        </div>
+        <div class="bg-sand-50 border border-sand-200 rounded-lg p-4">
+          <div class="text-xs font-medium text-sand-700 uppercase tracking-wider">Natural Scene Slope (β)</div>
+          <div class="text-2xl sm:text-3xl font-bold text-sand-900 mt-1 font-mono">1.08</div>
+          <div class="text-xs text-sand-700 mt-1">1/f<sup>β</sup> benchmark (|Δβ| &lt; 0.2 prevents pop-out)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Four-Era Paradigm Explorer -->
+    <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-sand-900">Four Technological Paradigms (1914–2026)</h3>
+          <p class="text-xs sm:text-sm text-sand-700">Select an era below to inspect its sensor drivers, industrial breakthroughs, and catalog composition.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="era-selector-btns">
+          <button data-era="ww1" class="era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white transition">WWI &amp; Interwar (1914–38)</button>
+          <button data-era="ww2" class="era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sand-100 text-sand-800 hover:bg-sand-200 transition">World War II (1939–45)</button>
+          <button data-era="cold_war" class="era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sand-100 text-sand-800 hover:bg-sand-200 transition">Cold War (1946–90)</button>
+          <button data-era="modern" class="era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sand-100 text-sand-800 hover:bg-sand-200 transition">Modern Era (1991–2026)</button>
+        </div>
+      </div>
+
+      <div id="era-detail-panel" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start bg-sand-50 border border-sand-200 rounded-lg p-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Macro Data Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm flex flex-col">
+        <div class="mb-4">
+          <h3 class="font-serif text-lg font-bold text-sand-900">Catalog Distribution by Era &amp; Status</h3>
+          <p class="text-xs text-sand-700">Comparison of fielded operational systems vs. experimental/unadopted prototypes across historical periods. Click any bar to filter the catalog.</p>
+        </div>
+        <div class="chart-container my-auto">
+          <canvas id="eraStatusChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm flex flex-col">
+        <div class="mb-4">
+          <h3 class="font-serif text-lg font-bold text-sand-900">Prevalence of Structural Pattern Families</h3>
+          <p class="text-xs text-sand-700">Distribution of all 162 entries grouped by how they manipulate human visual perception. Click a bar to filter the catalog.</p>
+        </div>
+        <div class="chart-container my-auto">
+          <canvas id="familyDistChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: TAXONOMY & VISUAL SWATCH MATRIX -->
+  <section id="taxonomy" class="space-y-6">
+    <div class="border-b border-sand-200 pb-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-olive-700">Visual Processing &amp; Structure</span>
+      <h2 class="font-serif text-2xl font-bold text-sand-900 mt-1">Nine Structural Pattern Families</h2>
+      <p class="text-sm text-sand-700 mt-1 max-w-4xl">
+        Across four historical eras, military camouflage patterns organize into nine recurring structural families defined by how they reduce a target's signal-to-noise ratio (SNR) across primitive features, surfaces, edges, and whole-object feature binding. Each card below renders a <strong>procedural canvas swatch</strong> illustrating the family's geometry; click <em>"Filter Catalog"</em> to inspect all matching patterns.
+      </p>
+    </div>
+
+    <div id="taxonomy-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Populated dynamically by JS with procedural canvas swatches -->
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE MASTER CATALOG -->
+  <section id="catalog" class="space-y-6">
+    <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-olive-700">Searchable Archival Index</span>
+          <h2 class="font-serif text-2xl font-bold text-sand-900 mt-1">Master Camouflage &amp; Prototype Catalog</h2>
+          <p class="text-sm text-sand-700 mt-1">
+            Explore all 120 fielded patterns and 42 experimental/unadopted prototypes. Filter by adoption status, era, structural family, or country, and click any row or card to inspect full archival notes, procedural swatches, and primary reference links.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="catalog-count-badge" class="px-3 py-1.5 rounded-lg bg-olive-100 text-olive-800 font-mono text-xs font-semibold">
+            Showing 162 of 162 entries
+          </span>
+          <button id="reset-filters-btn" class="px-3 py-1.5 rounded-lg border border-sand-300 text-xs font-medium text-sand-800 hover:bg-sand-100 transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="lg:col-span-2">
+          <label for="search-input" class="block text-xs font-medium text-sand-700 mb-1">Search Pattern, Country, Designer, or Notes</label>
+          <input type="text" id="search-input" placeholder="e.g., MARPAT, Splittermuster, O'Neill, Dazzle, UCP, TNO..."
+                 class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-600 focus:bg-white">
+        </div>
+        <div>
+          <label for="filter-status" class="block text-xs font-medium text-sand-700 mb-1">Adoption Status</label>
+          <select id="filter-status" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <option value="all">All Statuses (162)</option>
+            <option value="fielded">Fielded Operational (120)</option>
+            <option value="prototype">Experimental / Prototype (42)</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-era" class="block text-xs font-medium text-sand-700 mb-1">Historical Era</label>
+          <select id="filter-era" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <option value="all">All Eras (1914–2026)</option>
+            <option value="ww1">WWI &amp; Interwar (1914–1938)</option>
+            <option value="ww2">World War II (1939–1945)</option>
+            <option value="cold_war">Cold War Era (1946–1990)</option>
+            <option value="modern">Modern Era (1991–2026)</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-family" class="block text-xs font-medium text-sand-700 mb-1">Pattern Family</label>
+          <select id="filter-family" class="w-full px-3 py-2 text-sm bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <option value="all">All 9 Structural Families</option>
+            <option value="Dazzle / Geometric">Dazzle / Geometric Disruption</option>
+            <option value="Splinter / Polygonal">Splinter / Polygonal</option>
+            <option value="Brushstroke / Lizard">Brushstroke &amp; Lizard</option>
+            <option value="Tiger Stripe">Tiger Stripe</option>
+            <option value="Spotted / Fleck">Spotted, Dotted &amp; Fleck</option>
+            <option value="Leaf / Woodland">Leaf, Amoeba &amp; Woodland</option>
+            <option value="Raindrop / Linear">Raindrop / Linear</option>
+            <option value="Digital / Fractal">Digital, Pixelated &amp; Fractal</option>
+            <option value="Transitional / Multi-Terrain">Transitional / Multi-Terrain</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick Status Pill Toggles -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <span class="text-sand-700 py-1 mr-1">Quick Views:</span>
+          <button class="quick-filter-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-sand-800 font-medium transition" data-qstatus="all" data-qera="all" data-qsearch="">All Entries</button>
+          <button class="quick-filter-btn px-2.5 py-1 rounded-full bg-ochre-100 hover:bg-ochre-600 hover:text-white text-ochre-600 font-medium transition" data-qstatus="prototype" data-qera="all" data-qsearch="">Prototype Graveyard (42)</button>
+          <button class="quick-filter-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-sand-800 font-medium transition" data-qstatus="all" data-qera="all" data-qsearch="Urban">Urban Trials &amp; Schemes</button>
+          <button class="quick-filter-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-sand-800 font-medium transition" data-qstatus="all" data-qera="all" data-qsearch="IR">Infrared / Multispectral</button>
+          <button class="quick-filter-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-sand-800 font-medium transition" data-qstatus="all" data-qera="all" data-qsearch="Naval">Naval Dazzle &amp; Fleet</button>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-sand-700">View:</span>
+          <button id="view-table-btn" class="px-2.5 py-1 rounded bg-olive-700 text-white font-medium">Table</button>
+          <button id="view-cards-btn" class="px-2.5 py-1 rounded bg-sand-100 text-sand-800 font-medium hover:bg-sand-200">Swatch Cards</button>
+        </div>
+      </div>
+
+      <!-- Table View Container -->
+      <div id="catalog-table-wrapper" class="overflow-x-auto border border-sand-200 rounded-lg max-h-[620px] overflow-y-auto custom-scrollbar">
+        <table class="min-w-full divide-y divide-sand-200 text-left text-xs sm:text-sm">
+          <thead class="bg-sand-100 sticky top-0 z-10 text-sand-800 font-semibold">
+            <tr>
+              <th class="py-3 px-3 w-14">Swatch</th>
+              <th class="py-3 px-3">Pattern / Prototype Name</th>
+              <th class="py-3 px-3">Country of Origin</th>
+              <th class="py-3 px-3">Years</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Family &amp; Domain</th>
+              <th class="py-3 px-3 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody" class="divide-y divide-sand-200 bg-white">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Card Grid View Container (Hidden by default) -->
+      <div id="catalog-cards-wrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[680px] overflow-y-auto custom-scrollbar pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PSYCHOPHYSICS & EMPIRICAL TRIAL SYNTHESIS -->
+  <section id="science" class="space-y-6">
+    <div class="border-b border-sand-200 pb-4">
+      <span class="text-xs font-semibold uppercase tracking-wider text-olive-700">Empirical Lessons from 112 Years of Trials</span>
+      <h2 class="font-serif text-2xl font-bold text-sand-900 mt-1">What Quantitative Vision Science Reveals About Concealment</h2>
+      <p class="text-sm text-sand-700 mt-1 max-w-4xl">
+        Comparing the century's most enduring battle dresses against its graveyard of rejected prototypes exposes four empirical rules validated across defense laboratories—from Natick and West Point to TNO (Netherlands), STRIDE (Malaysia), and UK behavioral vision labs.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Chart 3: St. Gaudens 1918 Field Concealment Breakdown -->
+      <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm flex flex-col">
+        <div class="mb-3">
+          <h3 class="font-serif text-lg font-bold text-sand-900">WWI Artillery Concealment Weights (St. Gaudens, 1918)</h3>
+          <p class="text-xs text-sand-700">
+            U.S. Second Army camouflage officer Capt. Homer St. Gaudens quantified field artillery concealment in Nov 1918, proving paint alone cannot overcome poor siting or blast signatures.
+          </p>
+        </div>
+        <div class="chart-container my-auto">
+          <canvas id="stGaudensChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 4: Interactive Defense Lab Metrics -->
+      <div class="bg-white border border-sand-200 rounded-xl p-6 shadow-sm flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-sand-900">Defense Laboratory Psychophysical Metrics</h3>
+            <p class="text-xs text-sand-700" id="science-chart-subtitle">Spectral amplitude slope (1/f<sup>β</sup>) matching prevents preattentive visual pop-out.</p>
+          </div>
+          <select id="science-metric-select" class="px-2.5 py-1.5 text-xs bg-sand-50 border border-sand-300 rounded-lg font-medium text-sand-800 focus:outline-none">
+            <option value="beta">1/f^β Spectral Slope</option>
+            <option value="marpat">MARPAT vs. NATO Detection Time</option>
+            <option value="wet">Wet-State CIE L* Darkening (%)</option>
+          </select>
+        </div>
+        <div class="chart-container my-auto">
+          <canvas id="psychophysicsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Four Empirical Pillars Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white border border-sand-200 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-7 h-7 rounded-full bg-olive-700 text-white font-mono text-xs font-bold flex items-center justify-center">01</span>
+          <h4 class="font-serif font-bold text-base text-sand-900">Scale Invariance Outperforms Single-Scale Geometry</h4>
+        </div>
+        <p class="text-xs sm:text-sm text-sand-700 leading-relaxed">
+          Whether achieved via optically dithered spots (German <em>Flecktarn</em>), dual-scale rectilinear optels (CADPAT/MARPAT), or isotropic 1/f<sup>β</sup> fractal noise (TNO Suit 9), multi-scale textures disrupt whole-body <em>A-morphology</em> symmetry at long range while matching fine foliage spatial frequencies up close—extending MARPAT detection times by <strong>~2.5×</strong> over single-scale NATO camouflage.
+        </p>
+      </div>
+
+      <div class="bg-white border border-sand-200 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-7 h-7 rounded-full bg-olive-700 text-white font-mono text-xs font-bold flex items-center justify-center">02</span>
+          <h4 class="font-serif font-bold text-base text-sand-900">Luminance Balance &amp; Wet Reflectance Outweigh Hue</h4>
+        </div>
+        <p class="text-xs sm:text-sm text-sand-700 leading-relaxed">
+          Dropping dark shadow tones—as in the U.S. Army's untested <strong>UCP (2005–2019)</strong>—causes pixelated patterns to collapse into a pale monotone silhouette. Conversely, U.S. Patent 6,805,957 B1 engineered MARPAT's nylon-cotton dye chemistry to cap wet CIE L* darkening at <strong>17–28%</strong> and match natural negative-space reflectance across <strong>600–860 nm</strong> in the near-infrared.
+        </p>
+      </div>
+
+      <div class="bg-white border border-sand-200 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-7 h-7 rounded-full bg-olive-700 text-white font-mono text-xs font-bold flex items-center justify-center">03</span>
+          <h4 class="font-serif font-bold text-base text-sand-900">Contrast Placement Shapes Object Recognition</h4>
+        </div>
+        <p class="text-xs sm:text-sm text-sand-700 leading-relaxed">
+          Human psychophysics experiments (Sharman &amp; Lovell, 2019; 26 observers) show that <strong>bipolar edge-enhanced</strong> coloration (light patches with lighter edges, dark patches with darker edges) impairs curvature perception even on uniform backgrounds, while Stevens et al. (2009) showed interior high-contrast markings paired with subdued edges nearly doubled target survival (odds ratios 1.73–1.91).
+        </p>
+      </div>
+
+      <div class="bg-white border border-sand-200 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="w-7 h-7 rounded-full bg-olive-700 text-white font-mono text-xs font-bold flex items-center justify-center">04</span>
+          <h4 class="font-serif font-bold text-base text-sand-900">Architectural Urban Blocks Fail Field Validation</h4>
+        </div>
+        <p class="text-xs sm:text-sm text-sand-700 leading-relaxed">
+          Both the cancellation of USMC T-Block and Urban MARPAT and NATO SCI-157's quantitative Fort Huachuca evaluations (11 suits across 36 semi-arid urban scenes) refute the intuition that urban troops need boxy building-shaped macropatterns. Because combat postures rarely align with wall edges, orientation-free 1/f fractals (Suit 9) and subdued arid palettes consistently outperformed architectural blocks.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-sand-100 border-t border-sand-200 mt-16 py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-sand-700">
+    <div>
+      <p class="font-semibold text-sand-900">The Global Military Camouflage Compendium (1914–2026)</p>
+      <p class="mt-0.5">Synthesized from primary defense patents, technical reports (US 6,805,957 B1, BLM TN 446, NATO SCI-157), Camopedia, and Wikimedia Commons archives.</p>
+    </div>
+    <div class="font-mono text-sand-700">
+      120 Fielded Systems • 42 Prototypes • 9 Structural Families
+    </div>
+  </div>
+</footer>
+
+<!-- INSPECTION MODAL / DRAWER FOR CATALOG ITEMS -->
+<div id="detail-modal" class="fixed inset-0 z-50 hidden bg-sand-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white border border-sand-200 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fadeIn">
+    <div class="flex items-center justify-between px-6 py-4 bg-sand-100 border-b border-sand-200">
+      <div class="flex items-center gap-2">
+        <span id="modal-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+        <span id="modal-era-badge" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sand-200 text-sand-800"></span>
+      </div>
+      <button id="close-modal-btn" class="w-8 h-8 rounded-lg hover:bg-sand-200 flex items-center justify-center text-sand-800 font-bold text-lg">&times;</button>
+    </div>
+    <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto custom-scrollbar">
+      <div class="flex flex-col sm:flex-row gap-5 items-start">
+        <div class="shrink-0">
+          <canvas id="modal-swatch-canvas" width="144" height="144" class="rounded-xl border border-sand-300 shadow-inner"></canvas>
+          <p class="text-[10px] text-center text-sand-700 mt-1 font-mono">Procedural Family Swatch</p>
+        </div>
+        <div class="space-y-2">
+          <h3 id="modal-title" class="font-serif text-xl sm:text-2xl font-bold text-sand-900 leading-snug"></h3>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs pt-1">
+            <div><span class="text-sand-700">Origin:</span> <strong id="modal-country" class="text-sand-900"></strong></div>
+            <div><span class="text-sand-700">Years:</span> <strong id="modal-years" class="text-sand-900"></strong></div>
+            <div><span class="text-sand-700">Family:</span> <strong id="modal-family" class="text-olive-800"></strong></div>
+            <div><span class="text-sand-700">Domain:</span> <strong id="modal-domain" class="text-sand-900"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-sand-50 border border-sand-200 rounded-xl p-4">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-sand-700 mb-1.5">Historical Lineage, Technical Notes &amp; Operational Fate</h4>
+        <p id="modal-notes" class="text-sm text-sand-800 leading-relaxed"></p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-sand-700 mb-2">Verified Archival Swatch &amp; Reference Records</h4>
+        <div id="modal-links" class="flex flex-wrap gap-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ERA_METADATA = {
+  ww1: {
+    title: "World War I & Interwar Foundations (1914–1938)",
+    fieldedCount: 15,
+    protoCount: 3,
+    sensorDriver: "Aerial reconnaissance photography, stereoscopic rangefinders & submarine periscopes",
+    breakthrough: "Recruitment of fine artists/Cubists (French Section de Camouflage, 1915; Wilkinson Dazzle, 1917) followed by industrial rotary-screen textile printing in Italy (M1929 Telo Mimetico) and Germany (Splittermuster 31).",
+    keyInsight: "WWI field studies proved paint alone was secondary to site selection (45%), camouflage discipline (20%), and netting (20%), while naval Dazzle sought course/speed distortion rather than invisibility."
+  },
+  ww2: {
+    title: "World War II: Industrial Camouflage & Spectral Dawn (1939–1945)",
+    fieldedCount: 23,
+    protoCount: 4,
+    sensorDriver: "High-altitude aerial color/infrared film, early active IR night-vision devices (Vampir) & radar-assisted naval gunnery",
+    breakthrough: "Mass-printed reversible smocks (Waffen-SS dotted/oak-leaf lineage, USMC Frogskin, British Denison brushstroke), industrial rooftop masquerade with IR-reflecting paint, and late-war anti-IR textiles (Soviet 1944 TTsMKK & German 1945 Leibermuster).",
+    keyInsight: "Marked the transition from visible-light disruption to active spectral engineering, alongside standardized naval disruptive schemes (USN Measures 31–33) designed to delay visual confirmation of radar contacts."
+  },
+  cold_war: {
+    title: "The Cold War Era: Regional Specialization & Mass Standardization (1946–1990)",
+    fieldedCount: 40,
+    protoCount: 15,
+    sensorDriver: "Image-intensifying near-infrared (NIR) night vision, jungle counterinsurgency & mechanized armored warfare",
+    breakthrough: "After a 1950s procurement lull, armies standardized regional lineages: Western European DPM/Lizard/Flecktarn, Warsaw Pact Strichtarn & KLMK, U.S. IR-controlled ERDL (1967) & M81 Woodland (1981), plus Maj. Timothy O'Neill's seminal 1976 Dual-Tex tank trials.",
+    keyInsight: "O'Neill's Dual-Tex proved that combining macro shape disruption with coarse pixel micro-texture exploited human ambient/focal vision channels—laying the mathematical foundation for the digital revolution."
+  },
+  modern: {
+    title: "The Modern Digital, Fractal & Multi-Terrain Era (1991–2026)",
+    fieldedCount: 42,
+    protoCount: 20,
+    sensorDriver: "High-resolution electro-optical sensors, Gen-3 NIR goggles, thermal imagers & battlefield radar",
+    breakthrough: "Operational digital dual-scale uniforms (CADPAT 1995/97, MARPAT 2001/02) calibrated to 1/f^β natural scene statistics (β ≈ 1.08) and wet/dry CIE L* lightness, followed by multi-terrain transitional hybrids (MultiCam/OCP, MTP, AMCU, BME, Multitarn) and 2020s multispectral stealth fabrics.",
+    keyInsight: "Showed that pixelation without luminance contrast fails (UCP 2005–2019), architectural urban blocks fail field tests (T-Block, NATO SCI-157), and multi-terrain adaptability outperforms single-biome specialization."
+  }
+};
+
+const TAXONOMY_FAMILIES = [
+  {
+    id: "Dazzle / Geometric",
+    name: "Dazzle / Geometric Disruption",
+    mechanism: "High-contrast intersecting stripes, wedges, or facets that distort perceived shape, course, and velocity (motion dazzle & aperture effects) rather than hiding the target.",
+    examples: "Admiralty Dazzle, USN Measures 31–33, German Lozenge, British Caunter & Berlin Camo",
+    domains: "Naval vessels, WWI aircraft, urban vehicles",
+    palette: ["#1F2937", "#F3F4F6", "#4B6B88", "#9CA3AF"]
+  },
+  {
+    id: "Splinter / Polygonal",
+    name: "Splinter / Polygonal",
+    mechanism: "Hard-edged, sharp-cornered geometric polygons—often combined with directional rain dashes—to fracture silhouette continuity.",
+    examples: "German Splittertarn 31 & 41, Swedish M90, West German BGS Splinter",
+    domains: "Uniforms, shelter halves, combat vehicles",
+    palette: ["#7B7558", "#4A5638", "#5A4332", "#353B2B"]
+  },
+  {
+    id: "Brushstroke / Lizard",
+    name: "Brushstroke & Lizard",
+    mechanism: "Broad, sweeping diagonal or horizontal hand-painted or roller-printed streaks mimicking shadows and foliage stalks.",
+    examples: "British Denison Smock, M1942 Windproof, French Tenue de Léopard, Rhodesian Brushstroke",
+    domains: "Paratrooper smocks, tropical and bush uniforms",
+    palette: ["#9C8A68", "#4A5D3B", "#5C3D28", "#737D54"]
+  },
+  {
+    id: "Tiger Stripe",
+    name: "Tiger Stripe",
+    mechanism: "High-contrast, interlocking narrow horizontal bands warped organically to break up vertical human posture in dense jungle.",
+    examples: "Vietnam Tadpole & John Wayne Tiger Stripes, Japanese trial tigers, Russian Kamysh/Tigr, USAF ABU",
+    domains: "Jungle and special operations uniforms",
+    palette: ["#5B6943", "#232620", "#3D4730", "#8A8B68"]
+  },
+  {
+    id: "Spotted / Fleck",
+    name: "Spotted, Dotted & Fleck",
+    mechanism: "Multi-scale organic dots or clustered stipples creating optical dithering that eliminates hard color boundaries.",
+    examples: "Waffen-SS Platanenmuster & Erbsenmuster, U.S. Frogskin, German Flecktarn, Danish M/84, Jietai, DPCU",
+    domains: "Temperate woodland, jungle, and arid uniforms",
+    palette: ["#6D754E", "#424D31", "#5A4230", "#9A8F6B", "#262922"]
+  },
+  {
+    id: "Leaf / Woodland",
+    name: "Leaf, Amoeba & Woodland",
+    mechanism: "Medium-to-large organic curved blotches or botanical leaf silhouettes matching forest floor and canopy patches.",
+    examples: "Italian Telo Mimetico, Soviet M38 Amoeba, U.S. ERDL & M81 Woodland, French CCE, wz. 93 Pantera, British DPM",
+    domains: "General-issue infantry uniforms and equipment",
+    palette: ["#576742", "#4B3B2B", "#8D8362", "#22251E"]
+  },
+  {
+    id: "Raindrop / Linear",
+    name: "Raindrop / Linear",
+    mechanism: "Dense vertical or angled short dashes overlaid on a subdued solid or mottled base to create low-contrast vertical texture.",
+    examples: "East German Strichtarn, Warsaw Pact rain derivatives, Splittertarn rain overprints",
+    domains: "Cold War European uniforms",
+    palette: ["#6C674B", "#4B3E2B", "#5A563E"]
+  },
+  {
+    id: "Digital / Fractal",
+    name: "Digital, Pixelated & Fractal",
+    mechanism: "Multi-scale patterns combining a shape-disrupting macropattern with sharp-edged rectilinear pixel 'optels' or 1/f^β fractal noise for scale-invariant concealment.",
+    examples: "Soviet TTsMKK & KLMK, U.S. Dual-Tex, CADPAT, MARPAT, Russian EMR, Type 07, Finnish M05, MM-14, Dutch NFP",
+    domains: "Modern infantry uniforms, vehicles, aircraft",
+    palette: ["#4D5E3C", "#6A543E", "#8F8564", "#242721"]
+  },
+  {
+    id: "Transitional / Multi-Terrain",
+    name: "Transitional / Multi-Terrain",
+    mechanism: "Soft-blended multi-environment earth palettes paired with micro-flecks or subtle pixelation designed to work across arid, woodland, and alpine zones.",
+    examples: "MultiCam / OEF-CP, British MTP, U.S. OCP (Scorpion W2), Australian AMCU, French BME, German Multitarn, Type 19",
+    domains: "Expeditionary multi-theater uniforms",
+    palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93", "#444834"]
+  }
+];
+
+const CATALOG_DATA = [
+  // WWI & INTERWAR FIELDED (15)
+  { id: 1, name: "Section de Camouflage Smocks & Artillery Disruption", country: "France", years: "1915–1918", era: "ww1", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms, Artillery, Decoys", palette: ["#7A7256", "#4B593B", "#5A3F2B", "#9A9074"], notes: "First formal military camouflage unit; hand-painted sniper smocks and cubist zig-zag heavy guns; smocks never mass-produced.", links: [{label: "Camopedia France23", url: "https://www.camopedia.org/index.php/File:France23.jpg"}] },
+  { id: 2, name: "Ghillie Suit & WWI Hand-Painted Sniper Suits (Symien)", country: "United Kingdom", years: "1914–1918 (roots 1899)", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#786E52", "#4B573A", "#5B442E", "#8E8466"], notes: "Originated with Scottish Lovat Scouts; burlap/cloth strips and hand-painted khaki canvas capes used by British & Canadian snipers.", links: [{label: "Camopedia Uk44", url: "https://www.camopedia.org/index.php/File:Uk44.jpg"}, {label: "Camopedia Uk46", url: "https://www.camopedia.org/index.php/File:Uk46.jpg"}, {label: "Camopedia Uk47", url: "https://www.camopedia.org/index.php/File:Uk47.jpg"}] },
+  { id: 3, name: "Lozenge Camouflage (Flugzeugstoff 4- & 5-Color)", country: "German Empire", years: "Late 1916–1918", era: "ww1", status: "fielded", family: "Dazzle / Geometric", domain: "Aircraft", palette: ["#4A5D6E", "#5A6B4C", "#6E5668", "#8B7D5B"], notes: "Pre-printed doped fabric covering Luftstreitkräfte fighters (e.g., Fokker D.VII) to save paint weight; darker hand-painted shades on Gotha G.V & Staaken R.VI night bombers.", links: [{label: "Wikimedia Commons Lozenge", url: "https://commons.wikimedia.org/wiki/File:Lozenge_camouflage.jpg"}] },
+  { id: 4, name: "Admiralty Dazzle Painting (Wilkinson Scheme)", country: "United Kingdom", years: "1917–1918", era: "ww1", status: "fielded", family: "Dazzle / Geometric", domain: "Naval Vessels", palette: ["#1B2028", "#F1F3F5", "#436B8A", "#7A94A6"], notes: "Developed by Norman Wilkinson; over 2,000 vessels painted in black, white, blue, and green sloping stripes and curves; variants adopted by France, Italy, Japan, and some German U-boats.", links: [{label: "Imperial War Museum Dazzle Archive", url: ""}] },
+  { id: 5, name: "U.S. Navy Dazzle Painting", country: "United States", years: "1917–1918", era: "ww1", status: "fielded", family: "Dazzle / Geometric", domain: "Naval Vessels", palette: ["#222831", "#ECEFF1", "#4C7594", "#8EA4B5"], notes: "495 Eastman Kodak Research Center-approved designs applied to 1,127–1,250 Navy & merchant ships (e.g., SS Everglades, SS Massachusetts); fewer than 1% lost to direct enemy attack.", links: [{label: "RISD Fleet Library & U.S. National Archives (4,503 plans)", url: ""}] },
+  { id: 6, name: "Buntfarbenanstrich 1918 (M1918)", country: "German Empire / Weimar Republic", years: "1918–1930s", era: "ww1", status: "fielded", family: "Splinter / Polygonal", domain: "Helmets, Vehicles, Artillery", palette: ["#8B6B43", "#4F5B3C", "#7C7554", "#1E201D"], notes: "Hand-painted light geometric patches separated by dark/black lines on M1916 Stahlhelm; approved postwar for vehicles, artillery, and crates.", links: [{label: "Camopedia Stahlhelm1", url: "https://www.camopedia.org/index.php/File:Stahlhelm1.jpg"}, {label: "Wikimedia Buntfarbenmuster 1918", url: "https://commons.wikimedia.org/wiki/File:Buntfarbenmuster_1918.svg"}] },
+  { id: 7, name: "M1929 Telo Mimetico", country: "Italy", years: "1929–1990s", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Shelter Halves, Uniforms (from 1942)", palette: ["#7E7758", "#4A583B", "#5D3E29"], notes: "First mass-printed camouflage textile; scaled down pre-WWII; used by Italian paratroopers, Waffen-SS (1943–45), postwar Czechoslovakia, and Afghanistan (1974–1980s).", links: [{label: "Camopedia Italy1", url: "https://www.camopedia.org/index.php/File:Italy1.jpg"}, {label: "Camopedia Italian.png", url: "https://www.camopedia.org/index.php/File:Italian.png"}] },
+  { id: 8, name: "Cape, Anti-Gas, No. 1 & Mk VIII Groundsheet", country: "United Kingdom", years: "1930–1940s+ (Canada to 1960s)", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Anti-Gas Capes, Groundsheets, Helmet Covers", palette: ["#8E8362", "#5A432C", "#4B5438"], notes: "Large brown or dark olive blotches on linseed-oiled khaki cotton; adopted and used by Canadian Forces into the 1960s.", links: [{label: "Camopedia Uk50", url: "https://www.camopedia.org/index.php/File:Uk50.png"}, {label: "Camopedia Uk38", url: "https://www.camopedia.org/index.php/File:Uk38.jpg"}] },
+  { id: 9, name: "Buntfarbendruck 31 / Heeres-Splittermuster 31 (Splinter A)", country: "Germany", years: "1931–1945 (created ~1929)", era: "ww1", status: "fielded", family: "Splinter / Polygonal", domain: "Shelter Halves, Uniforms (from 1942)", palette: ["#7B7558", "#485538", "#5B4330", "#38472D"], notes: "Hard-edged brown and green polygons over tan-grey with green 'rain' dashes; printed on reversible Zeltbahn 31, later smocks, helmet covers, and Wintertarnanzug.", links: [{label: "Camopedia Germanytr3", url: "https://www.camopedia.org/index.php/File:Germanytr3.jpg"}, {label: "Camopedia Splittertarn-light", url: "https://www.camopedia.org/index.php/File:Splittertarn-light.png"}] },
+  { id: 10, name: "Reichswehr 3-Color Pattern", country: "Germany", years: "c. 1934–late 1930s", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Vehicles, Tents, Equipment", palette: ["#8E7A4B", "#633D29", "#465438"], notes: "Dark russet and green blobs on dark ochre; applied to tanks, tents, and map cases including Condor Legion in Spanish Civil War.", links: [{label: "Camopedia Condorlegion1", url: "https://www.camopedia.org/index.php/File:Condorlegion1.jpg"}, {label: "Camopedia Condorlegion2", url: "https://www.camopedia.org/index.php/File:Condorlegion2.jpg"}] },
+  { id: 11, name: "SS-VT Blocktarn (Block Camouflage)", country: "Germany", years: "1936–1938", era: "ww1", status: "fielded", family: "Dazzle / Geometric", domain: "Uniforms", palette: ["#6E6A4E", "#485438", "#5A4230"], notes: "Early block pattern issued exclusively for SS-Verfügungstruppe smocks and helmet covers.", links: [{label: "Camopedia Blocktarn1", url: "https://www.camopedia.org/index.php/File:Blocktarn1.png"}] },
+  { id: 12, name: "Waffen-SS Platanenmuster (Plane Tree)", country: "Germany", years: "1937–1944", era: "ww1", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms, Shelters", palette: ["#5D6943", "#3D492D", "#6C4C32", "#9A8F6B"], notes: "Designed by Prof. Otto Schick; first dotted camouflage pattern; reversible Spring/Autumn smocks; includes Polyspot (1940–43), Unnumbered (1941–42), and Overprint (1943).", links: [{label: "Camopedia Platanenmuster-unnumbered1", url: "https://www.camopedia.org/index.php/File:Platanenmuster-unnumbered1.png"}, {label: "Camopedia Platanenmuster-overprint1", url: "https://www.camopedia.org/index.php/File:Platanenmuster-overprint1.png"}] },
+  { id: 13, name: "Soviet Solid White Winter Oversuit", country: "Soviet Union", years: "1937–present (lineage)", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#F4F5F6", "#E2E5E9", "#D1D5DB"], notes: "First standardized Soviet individual winter concealment oversuit. No standalone digital swatch archived.", links: [{label: "No standalone digital swatch archived", url: ""}] },
+  { id: 14, name: "MKK / MK 'Amoeba' Pattern", country: "Soviet Union", years: "1938–1940s (sporadic later)", era: "ww1", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#7A855C", "#6B3D29", "#5C6843"], notes: "Large reddish-brown amoeba shapes on light green/khaki coveralls for engineers, snipers, airborne, and recon; inspired postwar East German Flächentarn.", links: [{label: "Camopedia Ussr1", url: "https://www.camopedia.org/index.php/File:Ussr1.jpg"}, {label: "Camopedia Ussr20", url: "https://www.camopedia.org/index.php/File:Ussr20.jpg"}] },
+  { id: 15, name: "Swiss M1938 Shelter Half Pattern", country: "Switzerland", years: "1938–c. 1955", era: "ww1", status: "fielded", family: "Splinter / Polygonal", domain: "Shelter Halves", palette: ["#746E52", "#475437", "#5A422F", "#B5A654"], notes: "German Splittermuster-influenced rectangular reversible shelter halves with yellow dot overprint on one side; never issued as a uniform.", links: [{label: "Camopedia Switzerland Archive", url: ""}] },
+
+  // WWII FIELDED (23)
+  { id: 16, name: "RAF Temperate Land Scheme", country: "United Kingdom", years: "1939–1945", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Aircraft", palette: ["#5E4B36", "#4A593D", "#9FB6C3"], notes: "Brown and green disruptive upper surfaces over lighter undersides (e.g., Hawker Hurricane).", links: [{label: "Wikimedia Commons Military Camouflage Archive", url: ""}] },
+  { id: 17, name: "Mountbatten Pink (Plymouth Pink)", country: "United Kingdom", years: "1940–1944", era: "ww2", status: "fielded", family: "Dazzle / Geometric", domain: "Naval Vessels, Aircraft", palette: ["#997A8D", "#85697A", "#AD91A2"], notes: "Greyish-mauve (#997A8D) pioneered by Lord Mountbatten; tested on ships & Spitfires; Kriegsmarine ran parallel pink trials on S-boats (S 147, April 1944); Admiralty later judged no more effective than neutral greys.", links: [{label: "Wikipedia Mountbatten Pink Swatch (#997A8D)", url: ""}] },
+  { id: 18, name: "Caunter Scheme & Operation Bertram Masquerade", country: "United Kingdom", years: "World War II", era: "ww2", status: "fielded", family: "Dazzle / Geometric", domain: "Armored Vehicles", palette: ["#C4B38E", "#7B868C", "#546158"], notes: "British WWII desert vehicle scheme (Caunter) and physical vehicle disguises (Crusader tank masquerading as a truck in Operation Bertram).", links: [{label: "Wikimedia WWII British Vehicle Schemes", url: "https://commons.wikimedia.org/wiki/Category:World_War_II_British_Army_vehicles_camouflage_schemes"}] },
+  { id: 19, name: "Waffen-SS Palmenmuster (Palm Tree)", country: "Germany", years: "1940–1942", era: "ww2", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#5D6843", "#414B30", "#694A32", "#9B8F6B"], notes: "Spring and autumn reversible smocks and helmet covers; saw wide use during the invasion of the Soviet Union.", links: [{label: "Camopedia Germany pre-1945 Archive", url: ""}] },
+  { id: 20, name: "Luftwaffe-Splittermuster 41 (Splinter B)", country: "Germany", years: "1941–1944", era: "ww2", status: "fielded", family: "Splinter / Polygonal", domain: "Uniforms", palette: ["#797356", "#465336", "#59412E", "#35442B"], notes: "Scaled-down, more complex variant of Splittermuster 31 for Fallschirmjäger Knochensack jump smocks and Luftwaffe Field Divisions.", links: [{label: "Camopedia Germanytr7", url: "https://www.camopedia.org/index.php/File:Germanytr7.jpg"}, {label: "Camopedia Luftwaffe-splittertarn", url: "https://www.camopedia.org/index.php/File:Luftwaffe-splittertarn.png"}] },
+  { id: 21, name: "Fallschirmjäger RZ20 Silk Parachute Pattern", country: "Germany", years: "1939–1945", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Parachutes", palette: ["#9B8C62", "#4B593B", "#5E432E"], notes: "Large olive/mid-green and brown blotches on khaki/ochre silk; frequently cut into field scarves by both German and Allied troops.", links: [{label: "Camopedia Germanytr8", url: "https://www.camopedia.org/index.php/File:Germanytr8.jpg"}, {label: "Camopedia Germanytr9", url: "https://www.camopedia.org/index.php/File:Germanytr9.jpg"}] },
+  { id: 22, name: "Waffen-SS Rauchtarnmuster (Blurred Edge / Smoke)", country: "Germany", years: "1941–1945", era: "ww2", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms, Shelters", palette: ["#5A6641", "#3B462B", "#694931", "#1F211D"], notes: "Three-color oak-leaf shapes with two-tone black shadow effect; reversible Spring/Summer and Autumn/Winter smocks and zeltbahnen.", links: [{label: "Camopedia Rauchtarnmuster1", url: "https://www.camopedia.org/index.php/File:Rauchtarnmuster1.png"}, {label: "Camopedia Rauchtarnmuster2", url: "https://www.camopedia.org/index.php/File:Rauchtarnmuster2.png"}] },
+  { id: 23, name: "Waffen-SS Eichenlaubmuster (Oak Leaf A & B)", country: "Germany", years: "1941–1945 (Legion 1946–54)", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms, Shelters", palette: ["#586540", "#394429", "#6B4B32", "#9D916D"], notes: "Type A ('ringed') and Type B (regular) reversible smocks and zeltbahnen; surplus worn by French Foreign Legion in Indochina.", links: [{label: "Camopedia Germanytr1", url: "https://www.camopedia.org/index.php/File:Germanytr1.jpg"}, {label: "Camopedia Germanytr2", url: "https://www.camopedia.org/index.php/File:Germanytr2.jpg"}] },
+  { id: 24, name: "Letniy Kamuflyazh ('Summer Camouflage' / Leaf)", country: "Soviet Union", years: "1941–1960s (Romania to 1990s)", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#888363", "#4A593A", "#564331"], notes: "Dark leaves and twigs on khaki field (green or grey-brown variants, some reversible); postwar stocks became Romania's sole camo until the 1990s.", links: [{label: "Camopedia Ussr18", url: "https://www.camopedia.org/index.php/File:Ussr18.jpg"}, {label: "Camopedia Romania1", url: "https://www.camopedia.org/index.php/File:Romania1.jpg"}] },
+  { id: 25, name: "SOE Jumpsuit Pattern", country: "United Kingdom", years: "1939–1945", era: "ww2", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#968B6B", "#4A5A3B", "#6B3F2B"], notes: "Special Operations Executive parachute coveralls hand-painted with green and reddish-brown blotches on khaki.", links: [{label: "Camopedia Uk7", url: "https://www.camopedia.org/index.php/File:Uk7.jpg"}, {label: "Camopedia British SOE", url: "https://www.camopedia.org/index.php/File:British_soe_jumpsuit.jpg"}] },
+  { id: 26, name: "Denison Smock Pattern (WWII, 1946, 1959 & Late)", country: "United Kingdom", years: "1941–1980", era: "ww2", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#9A8B68", "#50613E", "#5E3F29"], notes: "Broad pea-green/olive and brown brushstrokes on khaki drill; worn by Airborne, SOE, Commandos, SAS, Royal Marines, and Free French.", links: [{label: "Camopedia Uk1", url: "https://www.camopedia.org/index.php/File:Uk1.jpg"}, {label: "Camopedia Uk9", url: "https://www.camopedia.org/index.php/File:Uk9.jpg"}, {label: "Camopedia Uk12", url: "https://www.camopedia.org/index.php/File:Uk12.jpg"}] },
+  { id: 27, name: "M1942 Windproof Pattern", country: "United Kingdom", years: "1942–1970s (SAS)", era: "ww2", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#A99278", "#4D5B3C", "#593B27"], notes: "Roller-printed dark brown and olive brushstrokes on pinkish-tan oversuits & tank coveralls; surplus worn by French units in Indochina & Algeria.", links: [{label: "Camopedia Uk1a", url: "https://www.camopedia.org/index.php/File:Uk1a.jpg"}, {label: "Camopedia Uk10", url: "https://www.camopedia.org/index.php/File:Uk10.jpg"}] },
+  { id: 28, name: "British All-White Winter Overwhites", country: "United Kingdom", years: "WWII–present", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#F7F8F9", "#E5E7EB", "#D1D5DB"], notes: "Lightweight uninsulated white over-garments for mountain and Arctic warfare units.", links: [{label: "Camopedia Uk-snow", url: "https://www.camopedia.org/index.php/File:Uk-snow.jpg"}] },
+  { id: 29, name: "M1942 Reversible Spot / 'Frogskin' ('Duck Hunter')", country: "United States", years: "1942–1960s (Turkey to 1980s)", era: "ww2", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms, Ponchos", palette: ["#6F7D4E", "#485938", "#5E432C", "#9C8F68", "#272A22"], notes: "Designed by Norvell Gillespie; reversible 5-color green jungle / 3-color brown beach; iconic USMC Pacific uniform; limited U.S. Army ETO & French Indochina use.", links: [{label: "Camopedia Usa13", url: "https://www.camopedia.org/index.php/File:Usa13.jpg"}, {label: "Camopedia Usa14", url: "https://www.camopedia.org/index.php/File:Usa14.jpg"}, {label: "Camopedia Usa81", url: "https://www.camopedia.org/index.php/File:Usa81.jpg"}] },
+  { id: 30, name: "WWII Parachute Three-Color Green Spot", country: "United States", years: "WWII–1950s", era: "ww2", status: "fielded", family: "Spotted / Fleck", domain: "Parachutes, Poncho Liners", palette: ["#7A8858", "#50613D", "#354228"], notes: "Repurposed into field scarves and helmet covers by U.S. troops and later Japanese 1st Airborne in the 1970s.", links: [{label: "Camopedia Usa17", url: "https://www.camopedia.org/index.php/File:Usa17.jpg"}, {label: "Camopedia Usa65", url: "https://www.camopedia.org/index.php/File:Usa65.jpg"}] },
+  { id: 31, name: "Japanese WWII Sniper Smock", country: "Empire of Japan", years: "1942–1945", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#7B6B4B", "#594A32", "#4B563A"], notes: "Utilitarian ghillie-like sniper smocks woven from coconut tree base fibers.", links: [{label: "Camopedia Japan8", url: "https://www.camopedia.org/index.php/File:Japan8.jpg"}, {label: "Camopedia Japan9", url: "https://www.camopedia.org/index.php/File:Japan9.jpg"}] },
+  { id: 32, name: "West Coast Industrial Total Camouflage", country: "United States", years: "1941–1945", era: "ww2", status: "fielded", family: "Dazzle / Geometric", domain: "Facilities & Infrastructure", palette: ["#5A6847", "#7D7356", "#4A5240"], notes: "Disruptive rooftop paint, plywood false towns, netting, and Premier Oil infrared-reflecting heat-deflecting paint protecting West Coast defense plants (reducing interior temps up to 15°F).", links: [{label: "Aerial plates in Goff (1943), The Military Engineer", url: ""}] },
+  { id: 33, name: "Swedish 1940s Blotch / Puzzle Equipment Pattern", country: "Sweden", years: "1940s–1970s (limited to 1990s)", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Vehicle Covers, Shelters", palette: ["#747254", "#4A583B", "#5A432F"], notes: "Printed fabric for artillery/vehicle covers and dual-purpose shelter-half ponchos.", links: [{label: "Camopedia Sweden Archive", url: ""}] },
+  { id: 34, name: "Wehrmacht Sumpftarnmuster 43 & Sumpfmuster 44", country: "Germany", years: "1943–1945", era: "ww2", status: "fielded", family: "Splinter / Polygonal", domain: "Uniforms", palette: ["#757355", "#4D5C3E", "#634631"], notes: "Green-dominant dithered evolution of Splittermuster (44 removed sharp edges entirely); reversible to white; used on smocks, winter suits, chemical suits.", links: [{label: "Camopedia Sumpfmuster43", url: "https://www.camopedia.org/index.php/File:Sumpfmuster43.png"}, {label: "Camopedia Germanytr5", url: "https://www.camopedia.org/index.php/File:Germanytr5.jpg"}] },
+  { id: 35, name: "Waffen-SS Erbsenmuster ('Pea Dot' / Dot 44)", country: "Germany", years: "March 1944–1945", era: "ww2", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#5E4833", "#4B593B", "#7A8258", "#9D906D", "#262822"], notes: "Five-color non-reversible all-season two-piece M-1944 suit and panzer coveralls designed by Prof. Schick.", links: [{label: "Camopedia Ww2germany1", url: "https://www.camopedia.org/index.php/File:Ww2germany1.jpg"}, {label: "Camopedia Erbsenmuster", url: "https://www.camopedia.org/index.php/File:Erbsenmuster.png"}] },
+  { id: 36, name: "TTsMKK (Three-Color 'Stair Step')", country: "Soviet Union", years: "1944–1950s (Russian revivals 2000s)", era: "ww2", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#A4976C", "#4E5F3D", "#333F28"], notes: "Overlapping dark/foliage green stair-step shapes on yellow-tan for recon, snipers, and border guards; designed to thwart German IR optics.", links: [{label: "Camopedia Ussr2", url: "https://www.camopedia.org/index.php/File:Ussr2.jpg"}] },
+  { id: 37, name: "Leibermuster", country: "Germany", years: "1945 (very limited combat)", era: "ww2", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#6E4330", "#4A593A", "#9B8E69", "#1E201D", "#C8C4B8"], notes: "Five- or six-color IR-absorbing pattern by the Leiber brothers intended to replace all Wehrmacht & SS patterns; documented on Wehrmacht troops in Czechoslovakia; basis for Swiss Alpenflage.", links: [{label: "Wikimedia Leibermuster-1945", url: "https://commons.wikimedia.org/wiki/File:Leibermuster-1945.jpg"}, {label: "Camopedia Leibermuster1", url: "https://www.camopedia.org/index.php/File:Leibermuster1.png"}] },
+  { id: 38, name: "USN Dazzle Measures 31, 32, and 33", country: "United States", years: "World War II", era: "ww2", status: "fielded", family: "Dazzle / Geometric", domain: "Naval Vessels", palette: ["#1F2429", "#5C6D7E", "#8A9AA8", "#B8C2CC"], notes: "Medium-reflectivity (20–30%) disruptive polygons in Ocean Gray, Haze Gray, Navy Blue, and Dull Black (e.g., Iowa MS-32/1B, California MS-32/16D, Missouri MS-32/22D).", links: [{label: "Diagram Measure 32/16D in BLM TN 446 & USN C&R Archive", url: ""}] },
+
+  // COLD WAR FIELDED (40)
+  { id: 39, name: "TTsMKK / Amoeba Hybrid", country: "Soviet Union", years: "1945–1950 (Russian 2000s revivals)", era: "cold_war", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#9E9269", "#4B5B3B", "#6B3F2B"], notes: "Short-lived blend of TTsMKK stair-steps overprinted with 1938 brown amoeba shapes.", links: [{label: "Camopedia Ussr3", url: "https://www.camopedia.org/index.php/File:Ussr3.jpg"}] },
+  { id: 40, name: "Listopad Kamuflyazh ('Falling Leaves')", country: "Soviet Union", years: "Postwar late 1940s", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#868060", "#4A593A", "#5A422E"], notes: "Short-lived postwar leaf variation succeeding Letniy Kamuflyazh.", links: [{label: "Camopedia Ussr19", url: "https://www.camopedia.org/index.php/File:Ussr19.jpg"}] },
+  { id: 41, name: "French Connected Splinter & 1950 Reversible Zeltbahn", country: "France", years: "1946–1954 (Indochina) / 1950", era: "cold_war", status: "fielded", family: "Splinter / Polygonal", domain: "Shelters, Uniforms", palette: ["#797356", "#485538", "#5B4330"], notes: "Connected-shape German splinter copy for Indochina troops (26e BMTS), plus 1950 shelters printed on wartime German screens.", links: [{label: "Camopedia France16", url: "https://www.camopedia.org/index.php/File:France16.jpg"}, {label: "Camopedia France-splinter", url: "https://www.camopedia.org/index.php/File:France-splinter.png"}] },
+  { id: 42, name: "Luceber Parachute Pattern", country: "France", years: "Early 1950s", era: "cold_war", status: "fielded", family: "Brushstroke / Lizard", domain: "Parachutes", palette: ["#A89B7A", "#4A593B", "#222520"], notes: "Patented black and green squiggles on sand; field-cut into neck scarves by French Army troops.", links: [{label: "Camopedia France9", url: "https://www.camopedia.org/index.php/File:France9.jpg"}] },
+  { id: 43, name: "French Lizard (Tenue de Léopard A1–F1)", country: "France", years: "1951–mid-1970s", era: "cold_war", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms, Shelters", palette: ["#7D7F5A", "#4A5B3A", "#5E3F29"], notes: "Eight classified variants (A1, A2, B1, C1, D, D Tropical, E1, F1) worn by TAP paratroopers & TTA forces in Algeria; global derivatives in Greece, Portugal (m64), Mozambique, Cuba/Angola.", links: [{label: "Camopedia France4 (A1)", url: "https://www.camopedia.org/index.php/File:France4.jpg"}, {label: "Camopedia France1 (D)", url: "https://www.camopedia.org/index.php/File:France1.jpg"}, {label: "Camopedia France5 (F1)", url: "https://www.camopedia.org/index.php/File:France5.jpg"}] },
+  { id: 44, name: "Commandos-Marine Blotch / 'Frogskin'", country: "France", years: "1951–1959", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#787D56", "#4A5A3A", "#5C422E", "#9C8F6A"], notes: "Exclusive paratrooper smock pattern for elite French Naval Commandos.", links: [{label: "Camopedia France12", url: "https://www.camopedia.org/index.php/File:France12.jpg"}, {label: "Camopedia France21", url: "https://www.camopedia.org/index.php/File:France21.jpg"}] },
+  { id: 45, name: "U.S. Navy Mk 17 Parachute Mottled", country: "United States", years: "1950s–1960s", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Parachutes", palette: ["#7B845B", "#4B593B", "#8F8564"], notes: "Printed on Mk 17 ordnance parachutes.", links: [{label: "Camopedia Usa58", url: "https://www.camopedia.org/index.php/File:Usa58.jpg"}] },
+  { id: 46, name: "USMC 'Vine Leaf' & Mitchell 'Clouds' Reversible", country: "United States", years: "1953 (shelters), 1959 (helmets)–1970s", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Shelters, Helmet Covers", palette: ["#566742", "#8E8354", "#6B4E35", "#A69674"], notes: "Green/ochre leaves reversing to brown/tan clouds; worn through Vietnam; variant adopted by South Vietnam Police Field Force.", links: [{label: "Camopedia Usa15", url: "https://www.camopedia.org/index.php/File:Usa15.jpg"}, {label: "Camopedia Usa16", url: "https://www.camopedia.org/index.php/File:Usa16.jpg"}] },
+  { id: 47, name: "Bundeswehr Splittermuster (1956, 1956–57, & Starke)", country: "West Germany", years: "1956–early 1960s (covers 1970s)", era: "cold_war", status: "fielded", family: "Splinter / Polygonal", domain: "Uniforms", palette: ["#7D7759", "#485538", "#5B4330", "#222420"], notes: "Postwar revival with white screen-slip borders and bold black-rain Starke variant for infantry, mountain, and airborne units.", links: [{label: "Camopedia Germany28", url: "https://www.camopedia.org/index.php/File:Germany28.jpg"}, {label: "Camopedia Germany4", url: "https://www.camopedia.org/index.php/File:Germany4.jpg"}] },
+  { id: 48, name: "Bundeswehr Zelt-tarnmuster ('Amoebatarn')", country: "West Germany", years: "Early Bundeswehr (1950s)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Shelters, Helmet Covers", palette: ["#767254", "#4A583B", "#5E422E"], notes: "Reversible Summer/Autumn Zeltbahn combining Wehrmacht splinter and SS amoebic shapes.", links: [{label: "Camopedia Germany3", url: "https://www.camopedia.org/index.php/File:Germany3.jpg"}] },
+  { id: 49, name: "BGS Splittermuster & Sumpftarn (1st–3rd)", country: "West Germany", years: "Early 1950s–1976", era: "cold_war", status: "fielded", family: "Splinter / Polygonal", domain: "Uniforms, Equipment", palette: ["#757355", "#4D5C3E", "#634631"], notes: "Federal Border Guard revivals of WWII splinter (reversible to white) and three iterations of marsh camo; retired 1976 to demilitarize appearance.", links: [{label: "Camopedia Germany14", url: "https://www.camopedia.org/index.php/File:Germany14.jpg"}, {label: "Camopedia Germany7", url: "https://www.camopedia.org/index.php/File:Germany7.jpg"}] },
+  { id: 50, name: "Flächentarnmuster (Kartoffelmuster / Blumentarn)", country: "East Germany", years: "1956–1967", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6E7550", "#4A583B", "#63432E", "#8F8564"], notes: "National People's Army (NVA) multi-colored blob pattern influenced by Soviet amoeba.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 51, name: "Belgian Jigsaw Camouflage", country: "Belgium", years: "1956–2022", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#5E6943", "#6E432E", "#9C8F68", "#232620"], notes: "Adopted for Paracommandos and later all Belgian Armed Forces; final temperate revision in 2016; adapted by several other nations.", links: [{label: "Wikipedia Jigsaw Camouflage Swatch", url: ""}] },
+  { id: 52, name: "Austrian Erbsentarnmuster", country: "Austria", years: "1957–1978", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6B704D", "#4A573B", "#5E4531", "#8E8464"], notes: "Austrian Armed Forces pea-dot pattern in the fleck/dot lineage.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 53, name: "Swiss Alpenflage (M57 / TAZ 57, Blue, & TAZ 83)", country: "Switzerland", years: "1957–1990s", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms, Shelters", palette: ["#7A3B2E", "#4D5C3E", "#8E8464", "#222420", "#D1D5DB"], notes: "Derived from 1945 Leibermuster; nicknamed Vierfruchtpyjama ('four-fruit pajamas'); includes unique blue shelter-half colorway.", links: [{label: "Wikipedia TAZ 83 / Camopedia Switzerland Archive", url: ""}] },
+  { id: 54, name: "Soviet KLMK 'Splatter' & Solnechnye Zaychiki (Berezka)", country: "Soviet Union", years: "1960–present (Berezka 1968+)", era: "cold_war", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A5E3B", "#A6AC7E", "#8D9468"], notes: "Lightweight reversible hooded coveralls (with reverse anti-NVG grid) for VDV, recon, and GRU spetsnaz; still used in Russia & Ukraine (incl. 2022 snow variant).", links: [{label: "Camopedia Ussr16", url: "https://www.camopedia.org/index.php/File:Ussr16.jpg"}, {label: "Camopedia Ussr4", url: "https://www.camopedia.org/index.php/File:Ussr4.jpg"}, {label: "Camopedia Ussr25", url: "https://www.camopedia.org/index.php/File:Ussr25.jpg"}] },
+  { id: 55, name: "ARVN Airborne Brushstroke ('Pinks') & CISO Beo Gam", country: "South Vietnam / United States", years: "1961–1967", era: "cold_war", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#A68978", "#4D5E3C", "#5E432E", "#7B6B7E"], notes: "South Vietnamese Nhảy Dù brushstroke (M1942 windproof-derived), CISO Beo Gam (purple/mauve spots, 1964), and commercial Duck Hunter worn by U.S. SF advisors & Montagnard CIDG.", links: [{label: "Camopedia Usa21", url: "https://www.camopedia.org/index.php/File:Usa21.jpg"}, {label: "Camopedia Usa69", url: "https://www.camopedia.org/index.php/File:Usa69.jpg"}] },
+  { id: 56, name: "Vietnam-Era Tiger Stripe Family", country: "South Vietnam / United States", years: "1960s–1975 (derivatives ongoing)", era: "cold_war", status: "fielded", family: "Tiger Stripe", domain: "Uniforms", palette: ["#596842", "#22251F", "#3B462E", "#8A8B68"], notes: "Sub-variants include Tadpole Dense/Sparse, John Wayne Dense, and Late War Lightweight; evaluated in top 3 of USMC MARPAT trials.", links: [{label: "Camopedia Congo2 (derivative)", url: "https://www.camopedia.org/index.php/File:Congo2.jpg"}] },
+  { id: 57, name: "Darah Mengalir ('Flowing Blood')", country: "Indonesia", years: "1964–present", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#5C6943", "#6B3829", "#8E8464", "#22251E"], notes: "Issued to Indonesian Kopassus and Cambodian Special Forces Command.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 58, name: "Rhodesian Brushstroke", country: "Rhodesia", years: "Cold War era (dates unspecified)", era: "cold_war", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#9C8E6B", "#4B5D3A", "#5C432E"], notes: "Distinctive brushstroke pattern selected as one of the top 3 finalists in USMC MARPAT evaluations.", links: [{label: "Wikimedia Rhodesian Brushstroke", url: "https://commons.wikimedia.org/wiki/File:Rhodesian_Brushstroke_pattern.jpg"}] },
+  { id: 59, name: "Strichtarn / Strichmuster (ESKS)", country: "East Germany", years: "1965–1990", era: "cold_war", status: "fielded", family: "Raindrop / Linear", domain: "Uniforms", palette: ["#6C674B", "#4B3E2B", "#5A563E"], notes: "Ein Strich, kein Strich vertical line pattern; emblematic Warsaw Pact rain camouflage.", links: [{label: "Camopedia Rain Family Archive (DDR5)", url: ""}] },
+  { id: 60, name: "Schneetarn (Snow Camouflage)", country: "West Germany / Germany", years: "Mid-1960s–present", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#F4F5F6", "#3D4C30", "#586847"], notes: "Blurred dark-green needle-like blotches on white (density increased in 1980s); inspired Chinese snow pixel and Russian Klyaksa.", links: [{label: "Camopedia Germany15", url: "https://www.camopedia.org/index.php/File:Germany15.jpg"}, {label: "Camopedia Germany16", url: "https://www.camopedia.org/index.php/File:Germany16.jpg"}] },
+  { id: 61, name: "Disruptive Pattern Material (DPM — P60, P68, S95 & Desert)", country: "United Kingdom", years: "1966–2010s (replaced by MTP)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms, Gear", palette: ["#566742", "#5C432E", "#8F8462", "#21241E"], notes: "Four-color temperate & two-color desert series (1990–95); globally adopted by Netherlands (incl. 'purple DPM' 1986–2021), NZ, Indonesia, Philippines, Russia MVD (Smog/Kukla), Yemen, Iraq, Brunei, Ukraine.", links: [{label: "Wikimedia DPM-95", url: "https://commons.wikimedia.org/wiki/File:DPM_Combat_95_Camouflage_Material_MOD_45149982.jpg"}, {label: "Camopedia Uk15", url: "https://www.camopedia.org/index.php/File:Uk15.jpg"}] },
+  { id: 62, name: "ERDL (M1948) Leaf (Lowland, Highland & Transitional)", country: "United States", years: "Designed 1948; Fielded 1967–1988", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#5A6B44", "#4D3D2C", "#8F8564", "#21241E"], notes: "Full IR dye control; Green-dominant Lowland (1967), Brown-dominant Highland (1968), Transitional NLABS-1/2 (1979–81); used by USMC, Army SF, USAF, Canada (helmets), Singapore, Turkey.", links: [{label: "Camopedia Usa62", url: "https://www.camopedia.org/index.php/File:Usa62.jpg"}, {label: "Wikimedia Lowland ERDL", url: "https://commons.wikimedia.org/wiki/File:Green-dominant_%22lowland%22_ERDL_camouflage_pattern_swatch.svg"}] },
+  { id: 63, name: "wz. 68 Moro & wz. 89 Puma", country: "Poland", years: "c. 1968–1989 (Moro); 1989–1993 (Puma)", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#686B4E", "#4A563B", "#5B4A36"], notes: "Cold War Polish Armed Forces standard uniforms (Puma also used in Afghanistan) superseded by wz. 93 Pantera.", links: [{label: "Wikimedia Moro", url: "https://commons.wikimedia.org/wiki/File:Moro.wzor.tkaniny.jpg"}, {label: "Wikimedia wz. 89 Puma", url: "https://commons.wikimedia.org/wiki/File:Camouflage_wz._89_Puma.svg"}] },
+  { id: 64, name: "Japanese Type 1 ('Fang' / 'Hokkaido') & JASDF Pattern", country: "Japan", years: "1968–1992 (Type 1); 1988–present (JASDF)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#6E7852", "#4A583B", "#5B432E", "#232620"], notes: "First modern JSDF pattern (1st Airborne, later ground units); darker JASDF recoloration for Airbase Security.", links: [{label: "Camopedia Japan11", url: "https://www.camopedia.org/index.php/File:Japan11.jpg"}, {label: "Camopedia Japan1", url: "https://www.camopedia.org/index.php/File:Japan1.jpg"}] },
+  { id: 65, name: "MERDC 4-Color & 3-Color NATO Vehicle Schemes", country: "United States / NATO", years: "1974–1980s (MERDC); 1980s–present (NATO)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Armored Vehicles", palette: ["#4A593B", "#5B422E", "#8B8162", "#20231D"], notes: "MERDC used 12 FS-595 paint shades adaptable across seasons (e.g., Winter Verdant); replaced by the 3-color NATO standard vehicle pattern.", links: [{label: "Wikimedia MERDC Category", url: "https://commons.wikimedia.org/wiki/Category:MERDC_camouflage_pattern"}, {label: "Wikimedia NATO Category", url: "https://commons.wikimedia.org/wiki/Category:NATO_camouflage_pattern"}] },
+  { id: 66, name: "Soviet KZS ('Stair Step' / 'Sun-Ray' Mesh)", country: "Soviet Union", years: "1975–1990s", era: "cold_war", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A5C3B", "#9D956B", "#7C7956"], notes: "Loose burlap-weave cotton oversuit worn by engineers, recon, and airmobile troops in Afghanistan.", links: [{label: "Camopedia Ussr6", url: "https://www.camopedia.org/index.php/File:Ussr6.jpg"}, {label: "Camopedia Ussr7", url: "https://www.camopedia.org/index.php/File:Ussr7.jpg"}] },
+  { id: 67, name: "Chinese Early DPM Copy, Type 81 (Bayi), Early Spot & Type 84", country: "China", years: "Mid-1970s–1980s", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#566742", "#4B3B2B", "#8F8462", "#22251E"], notes: "Early PLA sappers/commandos and Sino-Vietnamese War reversible North/South uniforms (Type 81/84) and PLAAF Airborne green duck hunter.", links: [{label: "Camopedia China17", url: "https://www.camopedia.org/index.php/File:China17.jpg"}, {label: "Camopedia China63", url: "https://www.camopedia.org/index.php/File:China63.jpg"}] },
+  { id: 68, name: "British Cold War 'Berlin Camouflage'", country: "United Kingdom", years: "Cold War", era: "cold_war", status: "fielded", family: "Dazzle / Geometric", domain: "Armored Vehicles", palette: ["#6B7280", "#9CA3AF", "#E5E7EB", "#4B3D33"], notes: "Designed by Maj. Clendon Daukes (4th/7th Royal Dragoon Guards); square fields of various grey shades for British armor operating in post-war West Berlin.", links: [{label: "Wikipedia Urban / Berlin Camouflage Archive", url: ""}] },
+  { id: 69, name: "U.S. M81 Woodland (BDU)", country: "United States", years: "1981–mid-2000s (global use ongoing)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#52643E", "#4C3B2A", "#8E8362", "#20231D"], notes: "60% enlargement of 2nd-gen ERDL; standard across all U.S. branches and globally copied/issued from Ethiopia to Dutch Marines and Vietnam Naval Infantry.", links: [{label: "Camopedia Usa7", url: "https://www.camopedia.org/index.php/File:Usa7.jpg"}, {label: "Wikimedia US Woodland", url: "https://commons.wikimedia.org/wiki/File:US_Woodland_pattern.svg"}] },
+  { id: 70, name: "Six-Color Desert ('Chocolate Chip' / DBDU)", country: "United States", years: "Spec 1972–73; Fielded 1981–1991", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#C4B28E", "#9C8462", "#755B40", "#262420", "#F3F1EC"], notes: "Tan/brown desert bands dotted with black and off-white 'rock' shapes; worn in Gulf War & Somalia and adopted in variations by 20+ nations.", links: [{label: "Camopedia Usa5", url: "https://www.camopedia.org/index.php/File:Usa5.jpg"}, {label: "Camopedia Chocochipcomp", url: "https://www.camopedia.org/index.php/File:Chocochipcomp.jpg"}] },
+  { id: 71, name: "Soviet Spetsodezhda ('Computer Pattern')", country: "Soviet Union", years: "1981–present", era: "cold_war", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E8A5C", "#4E5D3C", "#6B6847"], notes: "Yellow/olive stair-step pattern for KGB Border Guards, MVD spetsnaz, and Internal Troops (not actually computer-designed).", links: [{label: "Camopedia Ussr8", url: "https://www.camopedia.org/index.php/File:Ussr8.jpg"}] },
+  { id: 72, name: "Soviet TTsKO / Butan / VSR-84 & 1990 Bicolor", country: "Soviet Union", years: "1984–1990s+ (Bicolor 1990–91+)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#586942", "#5D422E", "#8F8562"], notes: "Three-color green- and brown-dominant standard uniform for VDV, Naval Infantry, Air Force, and post-Soviet forces.", links: [{label: "Camopedia Ussr9", url: "https://www.camopedia.org/index.php/File:Ussr9.jpg"}, {label: "Camopedia Russia53", url: "https://www.camopedia.org/index.php/File:Russia53.jpg"}] },
+  { id: 73, name: "Danish M/84 (Pletsløring) & M/01 Desert", country: "Denmark", years: "M/84–2018 (Home Guard ongoing); M/01 (2001–18)", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6E7D4E", "#4A593A", "#22251E"], notes: "3-color Danish adaptation of German Flecktarn (light green, olive, black); also gifted to Estonia & Latvia; replaced by M/11 MultiCam.", links: [{label: "Wikipedia M84 Camouflage Archive", url: ""}] },
+  { id: 74, name: "Australian DPCU ('Auscam'), DPDU & DPNU", country: "Australia", years: "1986–2017", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms, Equipment", palette: ["#9A8F6B", "#4B5B3A", "#63432E", "#756E52", "#262822"], notes: "Iconic 'jellybean / bunny ears' pattern (plus desert DPDU, naval DPNU, and red-sand OPFOR DPCU); replaced by AMCU from 2014.", links: [{label: "Wikipedia DPCU Archive", url: ""}] },
+  { id: 75, name: "Chinese Type 87 Woodland ('87 Jungle')", country: "China", years: "Dev. 1987; Issued 1992–2007", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#566742", "#4B3B2B", "#8E8362", "#20231D"], notes: "First whole-PLA uniform camouflage (Army, Navy, Air Force), loosely derived from U.S. M81; exported to Albania & Africa.", links: [{label: "Camopedia China86", url: "https://www.camopedia.org/index.php/File:China86.png"}, {label: "Camopedia China26", url: "https://www.camopedia.org/index.php/File:China26.jpg"}] },
+  { id: 76, name: "German Flecktarnmuster B, Tropentarn & Wüstentarndruck", country: "Germany", years: "Selected 1976; Issued 1989/90–present", era: "cold_war", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6A754E", "#414E32", "#5A412E", "#988D69", "#22251E"], notes: "5-color Bundeswehr standard (3-color Desert trialed 1993–98, issued 1999; hot-weather 5-color Tropentarn 2001); 16+ foreign variants.", links: [{label: "Camopedia Germany10", url: "https://www.camopedia.org/index.php/File:Germany10.jpg"}, {label: "Camopedia Germany11", url: "https://www.camopedia.org/index.php/File:Germany11.jpg"}] },
+  { id: 77, name: "Swedish M90", country: "Sweden", years: "Late 1960s–70s (vehicles); M90 era", era: "cold_war", status: "fielded", family: "Splinter / Polygonal", domain: "Uniforms, Vehicles", palette: ["#586942", "#414F30", "#8E8564", "#232620"], notes: "Sharp geometric polygons keyed to Scandinavian foliage.", links: [{label: "Wikimedia Sweden M90", url: "https://commons.wikimedia.org/wiki/File:Sweden_M90_pattern.svg"}] },
+  { id: 78, name: "Swiss TAZ 90", country: "Switzerland", years: "1990s–present (phasing out from 2023)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#586842", "#5E432E", "#8F8562", "#22251E"], notes: "Replaced Alpenflage as standard Swiss combat dress; still worn by majority of troops as of July 2026 during MBAS rollout.", links: [{label: "Camopedia Switzerland / Wikipedia TAZ 90", url: ""}] },
+  { id: 79, name: "French Daguet & Camouflage Centre-Europe (CCE)", country: "France", years: "1990–present (Daguet); 1994–present (CCE)", era: "cold_war", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#546640", "#5C422E", "#8E8362", "#21241E"], notes: "Daguet 3-color desert (Gulf War) and M81-inspired thick-striped CCE (also Turkey; grey variant for GIPN police); being replaced by BME.", links: [{label: "Camopedia France7 (Daguet)", url: "https://www.camopedia.org/index.php/File:France7.jpg"}, {label: "Wikimedia CCE", url: "https://commons.wikimedia.org/wiki/File:CCE_pattern.svg"}] },
+  { id: 80, name: "Malaysian Harimau Belang 90", country: "Malaysia", years: "c. 1990 (exact span unspecified)", era: "cold_war", status: "fielded", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#6E7852", "#4A583B", "#5B432E", "#232620"], notes: "Malaysian Armed Forces camouflage pattern predating ATM Digital.", links: [{label: "Wikimedia Harimau Belang 90", url: "https://commons.wikimedia.org/wiki/File:Pattern_Harimau_Belang_90.jpg"}] },
+
+  // MODERN ERA FIELDED (40 -> bringing total fielded to 120)
+  { id: 81, name: "Three-Color Desert (DCU) & Desert Night Camouflage (DNC)", country: "United States", years: "1991–mid-2000s (DCU); c. 1991 (DNC)", era: "modern", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#C6B592", "#9D8664", "#745B40"], notes: "DCU replaced DBDU (also Egypt, Thailand VDC, Dutch Marines, Albania); DNC anti-NVG grid parka fielded in the Gulf War.", links: [{label: "Camopedia Nightdesertcomp", url: "https://www.camopedia.org/index.php/File:Nightdesertcomp.jpg"}] },
+  { id: 82, name: "Jietai 'Dots' (Type 2/3, Winter, Ripstop & 2012 Desert)", country: "Japan", years: "1991–present (Desert 2012+)", era: "modern", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6A754E", "#414E32", "#5A412E", "#988D69", "#22251E"], notes: "Flecktarn-derived standard JGSDF/JNSDF pattern; winter variant reverses brown/green ratio; desert worn in East Africa.", links: [{label: "Camopedia Japan4", url: "https://www.camopedia.org/index.php/File:Japan4.jpg"}, {label: "Camopedia Japan12", url: "https://www.camopedia.org/index.php/File:Japan12.jpg"}] },
+  { id: 83, name: "Russian VSR-93 (Dubok), Marble, Flora & MVD Families", country: "Russia", years: "1991–2011+ (MVD ongoing)", era: "modern", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#5C6B44", "#5D432E", "#8F8564"], notes: "General-issue VSR-93 (1994–98) & horizontal Flora (1998–2011); Naval/OMON Marble (1992–93); MVD/FSB/GRU families: SMK, KKO, Les/Gorod, Kamysh/Tigr/Ten, Podlesok, Rastr (2004), Partizan-M, Spekter-S.", links: [{label: "Camopedia Russia1 (VSR)", url: "https://www.camopedia.org/index.php/File:Russia1.jpg"}, {label: "Camopedia Russia10 (Flora)", url: "https://www.camopedia.org/index.php/File:Russia10.jpg"}, {label: "Camopedia Russia13 (Tigr)", url: "https://www.camopedia.org/index.php/File:Russia13.jpg"}] },
+  { id: 84, name: "wz. 93 Pantera (Woodland & 'PL Desert')", country: "Poland", years: "1993–present", era: "modern", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms, Gear", palette: ["#566742", "#5D422E", "#8E8362", "#20231D"], notes: "Created for JW GROM, adopted Army-wide after President Wałęsa wore it on exercise; also supplied to Ukraine & Armenia (helmet covers).", links: [{label: "Wikipedia wz. 93 Pantera Archive", url: ""}] },
+  { id: 85, name: "Soldier 2000", country: "South Africa", years: "1994–present (designed 1991–93)", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#8E8262", "#5A6842", "#634631", "#A89C7A"], notes: "Designed by CSIR for all South African terrains; 101 × 150 cm repeat; standard SANDF dress.", links: [{label: "Wikipedia Soldier 2000 Archive", url: ""}] },
+  { id: 86, name: "CADPAT (TW, AR, WO & MT)", country: "Canada", years: "1995/97–present (MT fielded 2024)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A6338", "#6B824B", "#5A432E", "#21241E"], notes: "First mass-fielded digital uniform; TW & AR phasing out for 5-color Multi-Terrain (CADPAT MT, full rollout expected 2027); includes NIR control.", links: [{label: "Wikipedia CADPAT Archive", url: ""}] },
+  { id: 87, name: "Vegetato", country: "Italy", years: "Modern era (exact year unspecified)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E8362", "#5A6942", "#5E432E", "#414E32"], notes: "Computer-generated Italian fractal foliage pattern.", links: [{label: "Wikimedia Vegetato", url: "https://commons.wikimedia.org/wiki/File:Vegetato.jpg"}] },
+  { id: 88, name: "MARPAT (Woodland, Desert & Winter)", country: "United States", years: "2001/02–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms, Gear", palette: ["#6A543E", "#4A5E3B", "#22251E", "#988D69"], notes: "Patented (US 6,805,957 B1); 4–5 mm rectilinear pixels with embedded USMC Eagle, Globe & Anchor logos; engineered wet/dry CIE L* (17–28% drop) & NIR reflectance (600–860 nm); 2.5x detection delay over NATO.", links: [{label: "US Patent 6,805,957 B1 Figures 1–2", url: ""}] },
+  { id: 89, name: "Chinese PLA Tibet Fleck, 03/04 Hunter, Type 05, Type 07 & Type 09 PAP", country: "China", years: "2001–2020s (Type 07 from 2007)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#5E432E", "#8F8564", "#22251E"], notes: "Type 07 replaced Type 87 across 8 variants: Universal, Gobi Desert, Oceanic (PLAN), Urban/Air Force, 09 Aviation, Rocket Woodland, SOF (pixel DPM), and Winter Snow.", links: [{label: "Camopedia China3 (07 Univ)", url: "https://www.camopedia.org/index.php/File:China3.jpg"}, {label: "Camopedia China2 (07 Gobi)", url: "https://www.camopedia.org/index.php/File:China2.jpg"}, {label: "Camopedia China71 (07 SOF)", url: "https://www.camopedia.org/index.php/File:China71.png"}] },
+  { id: 90, name: "Finnish M04 Desert & M05 Family", country: "Finland", years: "2003/04 (M04); 2007–present (M05)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A5E3B", "#6C7D4E", "#5A432E", "#21241E"], notes: "Woodland, 2-color Snow, Cold Weather (grey-substituted), Urban, & M04 Desert (tested as K2004); retained for M23 Nordic Combat Uniform; cloned by Russia as Yagel.", links: [{label: "Wikimedia LU DESERT M05", url: "https://commons.wikimedia.org/wiki/File:LU_DESERT_M05.webp"}, {label: "Wikimedia Nordic Combat Uniform", url: "https://commons.wikimedia.org/wiki/File:Nordic_Combat_Uniform_System.jpg"}] },
+  { id: 91, name: "French Alpine Tundra & Zone Enneigée (ZE)", country: "France", years: "2004–present (Tundra); 2022–present (ZE)", era: "modern", status: "fielded", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#F3F4F6", "#9CA3AF", "#6B7280", "#4A593B"], notes: "Developed for 27th Mountain Infantry & COS (Afghanistan ISAF); ZE applies snow colors to CCE shapes (observed NATO Brilliant Jump 2022).", links: [{label: "Camopedia France24", url: "https://www.camopedia.org/index.php/File:France24.jpg"}, {label: "Camopedia France33", url: "https://www.camopedia.org/index.php/File:France33.png"}] },
+  { id: 92, name: "Jordanian KA2 Digital & Fractal F-16 Livery", country: "Jordan", years: "2005–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms, Aircraft", palette: ["#8F8564", "#6B7052", "#5A4A36", "#A89F82"], notes: "Developed with HyperStealth Biotechnology Corp. / United Dynamics; notable operational fractal aircraft paint on RJAF F-16s.", links: [{label: "RJAF F-16 photo in Billock et al. (2008), Fig. 5", url: ""}] },
+  { id: 93, name: "Universal Camouflage Pattern (UCP)", country: "United States", years: "2005–2019 (limited gear/SDF ongoing)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E9189", "#A6A396", "#74786E"], notes: "Adopted 2004 despite bypassing Army trials; Desert Sand 500, Urban Gray 501, Foliage Green 502 (omits black shadow tones); widely adopted by foreign SF/police.", links: [{label: "Wikimedia UCP Pattern", url: "https://commons.wikimedia.org/wiki/File:UCP_pattern.svg"}] },
+  { id: 94, name: "Estonian ESTDCU", country: "Estonia", years: "2000s–present (documented 2014)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A5E3B", "#6B7D4E", "#5A432E", "#22251E"], notes: "CADPAT-influenced temperate forest digital pattern for Estonian Defence Forces.", links: [{label: "Wikimedia ESTDCU", url: "https://commons.wikimedia.org/wiki/File:Estonian_Soldier_conducts_a_radio_check,_Saber_Strike_2014_(cropped).jpg"}] },
+  { id: 95, name: "CENZUB FORAD Urban Blue OPFOR", country: "France", years: "2006–present", era: "modern", status: "fielded", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#3B526B", "#56708C", "#243447", "#8A9EB5"], notes: "Two blue-colorway opposing-force uniforms worn at France's urban warfare training center.", links: [{label: "Camopedia France28", url: "https://www.camopedia.org/index.php/File:France28.jpg"}] },
+  { id: 96, name: "Vietnamese K07, SF Duck Hunter & K-18 Digital", country: "Vietnam", years: "Modern era (exact spans unspecified)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#4B3B2B", "#8E8362", "#21241E"], notes: "Standard PAVN K07 woodland, modern K-18 woodland digital, plus Naval & Special Forces Duck Hunter variants.", links: [{label: "Wikimedia PAVN K07", url: "https://commons.wikimedia.org/wiki/File:People%27s_Army_of_Vietnam_K07_Ground_Force_Camoflauge_(Modern).svg"}, {label: "Wikimedia K-18 Digital", url: "https://commons.wikimedia.org/wiki/File:Vietnamese_K-18_Woodland_Digital_Camouflage_Pattern.png"}] },
+  { id: 97, name: "Airman Battle Uniform (ABU)", country: "United States", years: "2007/08–2021 (CAP ongoing)", era: "modern", status: "fielded", family: "Tiger Stripe", domain: "Uniforms", palette: ["#8A918A", "#68737A", "#9E9B8E", "#5A635C"], notes: "Former U.S. Air Force digital tigerstripe; closely copied by Ethiopian Navy in May 2021.", links: [{label: "Wikipedia Airman Battle Uniform Archive", url: ""}] },
+  { id: 98, name: "JSDF Tricolor Desert, JASDF Digital, JMSDF Blue/Purple & Fuji OPFOR", country: "Japan", years: "2004/2008–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#B8A886", "#8E7A58", "#6B563E", "#4A5D75"], notes: "U.S.-influenced desert tricolor (Iraq 2004, seen 2008–2021), pixelated JASDF base security, blue/purple maritime digital, and yellow-tinted Fuji OPFOR.", links: [{label: "Camopedia Japantricolor", url: "https://www.camopedia.org/index.php/File:Japantricolor.jpg"}, {label: "Camopedia Japan6", url: "https://www.camopedia.org/index.php/File:Japan6.jpg"}] },
+  { id: 99, name: "Singapore Camouflage Pattern No. 4", country: "Singapore", years: "2009–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566842", "#6E7D52", "#5A432E", "#22251E"], notes: "Pixelated tropical uniform of the Singapore Armed Forces.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 100, name: "MultiCam & U.S. OEF-CP", country: "United States", years: "2008/10–present (OEF-CP 2010–19)", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93", "#444834"], notes: "Commercial Crye Precision evolution of 2003 Scorpion; stop-gap U.S. Army Afghanistan pattern; adopted as Danish M/11 and by global SF (German KSK, French COS).", links: [{label: "Camopedia Usa49", url: "https://www.camopedia.org/index.php/File:Usa49.jpg"}, {label: "Camopedia Multicam", url: "https://www.camopedia.org/index.php/File:Multicam.jpg"}] },
+  { id: 101, name: "U.S. Navy AOR-1 (NWU II) & AOR-2 (NWU III)", country: "United States", years: "2010–present (AOR-2 fleet-wide 2016)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566842", "#758254", "#5A432E", "#22251E"], notes: "Desert (AOR-1, special units) and Woodland (AOR-2, fleet-wide) CADPAT-derived digital patterns.", links: [{label: "Wikimedia AOR-2 Swatch", url: "https://commons.wikimedia.org/wiki/File:AOR_2_NWU_Type_III_Swatch.svg"}] },
+  { id: 102, name: "A-TACS (FG & Desert)", country: "United States (Commercial)", years: "2010–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#7A8262", "#9A967A", "#5A6346", "#B5B098"], notes: "Adopted by Peruvian Marines, Haitian National Police, Dutch SF training, and unlicensed by Russian National Guard (Ataka).", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 103, name: "Multi-Terrain Pattern (MTP)", country: "United Kingdom", years: "2010–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93", "#444834"], notes: "UK MoD-copyrighted hybrid merging Crye MultiCam's palette with traditional British DPM shapes following Afghanistan lessons.", links: [{label: "Wikimedia British MTP", url: "https://commons.wikimedia.org/wiki/File:British_Armed_Forces_Multi_Terrain_Pattern_camouflage.jpg"}] },
+  { id: 104, name: "Russian EMR (Tsifra / Digital Flora, Arctic, Arid) & CSTO KSOR", country: "Russia / CSTO", years: "2009–present (EMR 2011+)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A5E3B", "#6B7D4E", "#5A432E", "#22251E"], notes: "Standard Ratnik combat pattern (leto, sever, zima, gorod, Arctic circumpolar, reversible arid) plus CSTO desert pixel.", links: [{label: "Wikimedia EMR Swatch", url: "https://commons.wikimedia.org/wiki/File:EMR_camouflage_pattern_swatch.svg"}, {label: "Camopedia Russia38", url: "https://www.camopedia.org/index.php/File:Russia38.jpg"}] },
+  { id: 105, name: "Taiwanese DCCU (Digital Camouflage Combat Uniform)", country: "Taiwan (ROC)", years: "2011–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#6E7D52", "#5A432E", "#22251E"], notes: "Standard Republic of China Army and Air Force digital pattern.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 106, name: "South Korean ROKPAT & ROKMC Winter", country: "South Korea", years: "Modern era (exact years unspecified)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#5E432E", "#8F8564", "#22251E"], notes: "ROK Special Warfare Command & Marine Corps digital combat patterns.", links: [{label: "Wikimedia ROKPAT", url: "https://commons.wikimedia.org/wiki/File:ROKPAT_-_ROK_SWC.jpg"}, {label: "Wikimedia ROKMC Winter", url: "https://commons.wikimedia.org/wiki/File:ROK_Marine_Corps_camouflage_pattern_winter_variant.jpg"}] },
+  { id: 107, name: "Malaysian ATM Digital, RMAF No. 4 & RMN Digital", country: "Malaysia", years: "Modern era (exact years unspecified)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#6E7D52", "#5A432E", "#22251E"], notes: "Woodland and Desert Army digital, Royal Malaysian Air Force No. 4, and Royal Malaysian Navy digital uniforms.", links: [{label: "Wikimedia ATM Woodland", url: "https://commons.wikimedia.org/wiki/File:ATM_Digital_woodland_pattern.jpg"}, {label: "Wikimedia RMN Digital", url: "https://commons.wikimedia.org/wiki/File:RMN_Digital_pattern.jpg"}] },
+  { id: 108, name: "Australian Multicam Camouflage Uniform (AMCU)", country: "Australia", years: "2014–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93", "#444834"], notes: "MultiCam base combined with DPCU 'bunny ears/jellybean' darkest and lightest shapes for ADF.", links: [{label: "Wikipedia AMCU Archive", url: ""}] },
+  { id: 109, name: "Ukrainian MM-14 ('Pixel'), Khishchnik, Vehicle Pixel & MM-25", country: "Ukraine", years: "2014–present (MM-25 Aug 2025)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms, Vehicles", palette: ["#8E8A72", "#6E7558", "#5A5E48", "#A8A48E"], notes: "Standard AFU MM-14 (Poroh-1), NGU Omega Predator (2019), armored vehicle pixel schemes, and optional MultiCam-based MM-25 (2025).", links: [{label: "Wikimedia Ukraine Vehicle 2015", url: "https://commons.wikimedia.org/wiki/File:Ukrainian_military_vehicle_pixel_camouflage,_2015_pattern.svg"}, {label: "Wikimedia Vehicle 2021", url: "https://commons.wikimedia.org/wiki/File:Ukrainian_military_vehicle_pixel_camouflage,_2021_pattern.svg"}] },
+  { id: 110, name: "Nigerian M14 (Arid & Jungle)", country: "Nigeria", years: "M14 series (exact span unspecified)", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#8E8362", "#5A432E", "#22251E"], notes: "Twin arid and jungle combat patterns adopted by Nigerian forces.", links: [{label: "Wikimedia Nigeria M14 Arid", url: "https://commons.wikimedia.org/wiki/File:Nigeria_M14_Arid_Camo.svg"}, {label: "Wikimedia M14 Jungle", url: "https://commons.wikimedia.org/wiki/File:Nigeria_M14_Jungle_Camo.svg"}] },
+  { id: 111, name: "Chinese PLA 1st OPFOR Green (2014) & Blue Force Pixel (2015)", country: "China", years: "2014–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#4A6338", "#3B5978", "#6B7D4E", "#22251E"], notes: "Issued to the 195th Mechanized Infantry / 1st OPFOR Brigade ('Wolves of Zhurihe').", links: [{label: "Camopedia China41", url: "https://www.camopedia.org/index.php/File:China41.jpg"}, {label: "Camopedia China40", url: "https://www.camopedia.org/index.php/File:China40.jpg"}] },
+  { id: 112, name: "Operational Camouflage Pattern (OCP / Scorpion W2)", country: "United States", years: "Designed 2009; Authorized July 1, 2015–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#968B6C", "#727852", "#61503A", "#B2A88C", "#424632"], notes: "Natick RDEC 8-color horizontal transition omitting MultiCam vertical elements; replaced UCP and OEF-CP.", links: [{label: "Wikimedia OCP Swatch", url: "https://commons.wikimedia.org/wiki/File:OCP_Swatch.jpg"}, {label: "Camopedia Usa50", url: "https://www.camopedia.org/index.php/File:Usa50.jpg"}] },
+  { id: 113, name: "Mexican Marina Trans Jungle (US4CES)", country: "Mexico", years: "2015–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#6E7D52", "#5A432E", "#8F8564"], notes: "Adopted by Mexican Naval Infantry from the US4CES digital pattern family.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 114, name: "German Multitarndruck (Multitarn)", country: "Germany", years: "Research 2012; KSK 2015–present; Army-wide 2028", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#968B6C", "#6A754E", "#5A432E", "#B2A88C", "#414E32"], notes: "6-color Flecktarn derivative with enhanced NVG performance; announced July 2025 to replace Flecktarn across conventional Bundeswehr starting 2028.", links: [{label: "Camopedia Germany27", url: "https://www.camopedia.org/index.php/File:Germany27.jpg"}, {label: "Camopedia Germany24", url: "https://www.camopedia.org/index.php/File:Germany24.jpg"}] },
+  { id: 115, name: "Chinese Type 19 Mottled & PAP 21 Jungle/Gobi", country: "China", years: "Revealed Oct 2019; PAP 21 (2021+)", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#8E8362", "#5A6942", "#5E432E", "#A89E82"], notes: "Five terrain colorways (Woodland, Jungle, Gobi/Tundra, Desert, Urban); PAP 21 incorporates a MultiCam-influenced palette with embedded outline of China.", links: [{label: "Camopedia China55", url: "https://www.camopedia.org/index.php/File:China55.jpg"}, {label: "Camopedia PLA-type19", url: "https://www.camopedia.org/index.php/File:PLA-type19.jpg"}] },
+  { id: 116, name: "Netherlands Fractal Pattern (NFP — Green, Tan, Multitone)", country: "Netherlands", years: "2021–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#566742", "#6E7D52", "#5A432E", "#8F8564"], notes: "Scheduled replacement for Dutch DPM across three palettes (Green, Tan, Multitone).", links: [{label: "Wikipedia NFP / Camopedia Netherlands Archive", url: ""}] },
+  { id: 117, name: "French Bariolage Multi-Environnement (BME)", country: "France", years: "Announced May 2022–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#6B4E38", "#B8AE93", "#444834"], notes: "Six-color scheme featuring brun terre de France, subtle triangular shapes, and contour pixelation replacing CCE & Daguet.", links: [{label: "Camopedia France-bme", url: "https://www.camopedia.org/index.php/File:France-bme.jpg"}, {label: "Wikimedia BME", url: "https://commons.wikimedia.org/wiki/File:Bariolage_multi-environnement_pattern.svg"}] },
+  { id: 118, name: "Indian Air Force Digital Pattern", country: "India", years: "2022–present", era: "modern", status: "fielded", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E9189", "#6E756B", "#A6A396"], notes: "UCP-adjacent digital uniform adopted by the Indian Air Force.", links: [{label: "Wikimedia IAF 2022 New", url: "https://commons.wikimedia.org/wiki/File:IAF_Camouflage_2022_-_New.jpg"}, {label: "Wikimedia IAF Model", url: "https://commons.wikimedia.org/wiki/File:IAF_Camouflage_2022_-_Model.jpg"}] },
+  { id: 119, name: "Swiss MBAS Multispectral TAZ Replacement", country: "Switzerland", years: "2023–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#5A6942", "#6E543E", "#8F8564", "#4A4338"], notes: "Phasing in for SF, MP, and officers from 2023; replaces TAZ 90 black with light brown and integrates IR and radar stealth.", links: [{label: "Wikipedia Military Clothing Camouflage Archive", url: ""}] },
+  { id: 120, name: "Ethiopian Amhara SF MultiCam-Pixel & U.S. 11th ACR NTC OPFOR Hybrid", country: "Ethiopia / United States", years: "2025–present", era: "modern", status: "fielded", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93"], notes: "Amhara Regional SF pixelated MultiCam (April 2025) and U.S. Army NTC 11th ACR OPFOR desert organic-pixel hybrid (late 2025).", links: [{label: "Camopedia Usa85", url: "https://www.camopedia.org/index.php/File:Usa85.png"}, {label: "Camopedia Usa-opfor25", url: "https://www.camopedia.org/index.php/File:Usa-opfor25.png"}] },
+
+  // EXPERIMENTAL, TRIAL & UNADOPTED PROTOTYPES (42 -> total 162)
+  { id: 121, name: "Kerr Disruptive Naval Hypothesis & Tudor Hart / Carline Dazzle Concept", country: "United Kingdom", years: "1914–1917", era: "ww1", status: "prototype", family: "Dazzle / Geometric", domain: "Naval Vessels", palette: ["#1F2937", "#F3F4F6", "#6B7280"], notes: "Proposed to the Admiralty by Sir John Graham Kerr (Sept 1914) and four artists (Tudor Hart, Sydney & Richard Carline, Hugh de Poix, James Wood); abandoned prior to Wilkinson's 1917 Dazzle.", links: [{label: "Archival correspondence cited in Behrens (1978) & Covert (2007)", url: ""}] },
+  { id: 122, name: "U.S. Pre-Dazzle Artist Naval Systems (Brush, Mackay, Toch, Herzog, Warner)", country: "United States", years: "1899–1918", era: "ww1", status: "prototype", family: "Dazzle / Geometric", domain: "Naval Vessels", palette: ["#4B6B88", "#8EA4B5", "#D1D5DB"], notes: "George de Forest Brush negotiated countershading with USN (1899–1911, revived 1917); five artist systems evaluated at Eastman Kodak Labs before standardization on USN Dazzle.", links: [{label: "U.S. National Archives / Eastman Kodak Camouflage Research", url: ""}] },
+  { id: 123, name: "U.S. WWI Experimental Sniper & Tree Suits", country: "United States", years: "1918", era: "ww1", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#6E664B", "#4B573A", "#5A422E"], notes: "Developed by U.S. Army Engineers at American University (Washington, DC) and 40th Engineers Dijon workshop; wide dark-striped tree suits and Symien-style burlap suits.", links: [{label: "No surviving digital swatch in Camopedia USA", url: ""}] },
+  { id: 124, name: "German Experimental Tan/Brown Splittermuster (Afrikakorps Trial)", country: "Germany", years: "World War II", era: "ww2", status: "prototype", family: "Splinter / Polygonal", domain: "Shelters", palette: ["#B8A274", "#8E7348", "#5E432E"], notes: "Very small trial run on reversible zeltbahn replacing grass green with ochre yellow and rain dashes with dark brown.", links: [{label: "Camopedia Germany-brownsplittermuster", url: "https://www.camopedia.org/index.php/File:Germany-brownsplittermuster.png"}] },
+  { id: 125, name: "U.S. WWII Experimental Olive-Spot & Large-Blotch Uniforms", country: "United States", years: "WWII (1940s)", era: "ww2", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6E7D4E", "#485938", "#5E432C", "#9C8F68"], notes: "Never adopted by U.S. forces (few survive); a small batch was acquired and worn in combat by Dutch Korps Speciale Troepen in Indonesia (1945–1950).", links: [{label: "Camopedia USA & Netherlands Archives", url: ""}] },
+  { id: 126, name: "USN Unadopted WWII Battleship Dazzle Adaptations (MS-32/7A, 1D, 3D, 10D)", country: "United States", years: "World War II", era: "ww2", status: "prototype", family: "Dazzle / Geometric", domain: "Battleships", palette: ["#1F2429", "#5C6D7E", "#8A9AA8"], notes: "Official Bureau of C&R carrier/destroyer patterns adapted for Iowa, Massachusetts, Pennsylvania, New Mexico, and North Carolina classes, marked 'Not used'.", links: [{label: "USN WWII Ship Camouflage Plan Archive", url: ""}] },
+  { id: 127, name: "Soviet 1948 Reversible 'Type II Leaf' & Night-Vision Grid Trial", country: "Soviet Union", years: "c. 1948", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#4A7038", "#9E956B", "#6B7D4E"], notes: "Trial MK coverall featuring tan leaves on bright green reversing to a grid intended to defeat early night vision; grid later reused on 1960/1968 KLMK.", links: [{label: "Camopedia Ussr15", url: "https://www.camopedia.org/index.php/File:Ussr15.jpg"}, {label: "Camopedia Ussr26", url: "https://www.camopedia.org/index.php/File:Ussr26.jpg"}] },
+  { id: 128, name: "West German / European Defense Union Leibermuster Trials", country: "West Germany (w/ Belgium & Netherlands)", years: "1955–1956", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#6E4330", "#4A593A", "#9B8E69", "#1E201D"], notes: "Postwar trial runs produced by Germany and Belgium for a unified European Defense Force; never universally adopted.", links: [{label: "Camopedia Germany1", url: "https://www.camopedia.org/index.php/File:Germany1.jpg"}] },
+  { id: 129, name: "Dutch KCT Mid-1950s Enlarged Trial Pattern", country: "Netherlands", years: "Mid-1950s", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#566742", "#5C432E", "#8F8462"], notes: "Briefly trialed by Korps Commandotroepen; never adopted, surviving samples relegated to training.", links: [{label: "Camopedia Netherlands Archive", url: ""}] },
+  { id: 130, name: "Japanese Experimental Tiger Stripes ('Hokkaido Tiger' & Marubeni)", country: "Japan", years: "1961–1965", era: "cold_war", status: "prototype", family: "Tiger Stripe", domain: "Uniforms", palette: ["#596842", "#22251F", "#3B462E", "#8A8B68"], notes: "Trial uniforms tested by JSDF (possibly 32nd Regiment) and manufactured by Marubeni Corp. (1965); rejected in favor of Type 1 'Fang'.", links: [{label: "Camopedia Japan-johnwayne", url: "https://www.camopedia.org/index.php/File:Japan-johnwayne.jpg"}, {label: "Camopedia Japan-marubeni", url: "https://www.camopedia.org/index.php/File:Japan-marubeni.jpg"}] },
+  { id: 131, name: "U.S. Experimental Cotton Sateen Brown ERDL (OG-107 3rd Series)", country: "United States", years: "Late 1960s", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#5D432E", "#4A593A", "#8F8564", "#21241E"], notes: "Highland ERDL printed on heavier OG-107 cotton sateen; never standardized.", links: [{label: "Camopedia USA Archive", url: ""}] },
+  { id: 132, name: "Soviet 1970s Pustinoi Desert Stair-Step/Leaf Coverall", country: "Soviet Union", years: "1970s", era: "cold_war", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#B8A886", "#7A543E", "#5A6B44"], notes: "Khaki/reddish-brown stair-steps on tan overprinted with moss-green leaves; rare experimental SF design.", links: [{label: "Camopedia Ussr17", url: "https://www.camopedia.org/index.php/File:Ussr17.jpg"}] },
+  { id: 133, name: "U.S. Army Dual-Tex (Dual-Texture Gradient Pattern)", country: "United States", years: "1976–1979", era: "cold_war", status: "prototype", family: "Digital / Fractal", domain: "Armored Vehicles", palette: ["#4A593B", "#5B422E", "#8B8162", "#20231D"], notes: "Invented by Maj. Timothy O'Neill (West Point); coarse-quantized MERDC pixels tested at Aberdeen & CDEC; informal 2nd ACR use (1978) before NATO 3-color; direct ancestor of CADPAT & MARPAT.", links: [{label: "Wikimedia M60A1 Pixel Camo", url: "https://commons.wikimedia.org/wiki/File:M60A1_main_battle_tank_in_experimental_NATO_pixel_camouflage.jpg"}, {label: "Wikimedia Dual-Tex Category", url: "https://commons.wikimedia.org/wiki/Category:Dual-Tex_camouflage_pattern"}] },
+  { id: 134, name: "West German Truppenversuch 76 Rejected Contenders (Sägezahnmuster, Punktmuster, Flecktarn A/C)", country: "West Germany", years: "1976", era: "cold_war", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6A754E", "#414E32", "#5A412E", "#22251E"], notes: "Tested alongside winning Flecktarn B: Sägezahnmuster ('Saw Tooth'), Punktmuster (tiny dense dots), Flecktarn A (small), and Flecktarn C (Schattenmuster); all rejected.", links: [{label: "Camopedia Germany20", url: "https://www.camopedia.org/index.php/File:Germany20.jpg"}, {label: "Camopedia Germany21", url: "https://www.camopedia.org/index.php/File:Germany21.jpg"}] },
+  { id: 135, name: "West German Bundeswehr Experimental Urban Pattern", country: "West Germany", years: "Post-1976", era: "cold_war", status: "prototype", family: "Dazzle / Geometric", domain: "Uniforms", palette: ["#6B7280", "#9CA3AF", "#4B5563", "#E5E7EB"], notes: "Blocky disruptive urban uniform prototypes preserved at the Koblenz Defense Technology Collection; never issued.", links: [{label: "Camopedia Germany26", url: "https://www.camopedia.org/index.php/File:Germany26.jpg"}] },
+  { id: 136, name: "Swedish Experimental Maskeringsärm (Masking Sleeves)", country: "Sweden", years: "Cold War", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#586942", "#414F30", "#8E8564"], notes: "Individual camouflaged arm coverings for reconnaissance personnel worn over standard uniforms.", links: [{label: "Camopedia Sweden Archive", url: ""}] },
+  { id: 137, name: "French Texunion 1981 & 1983 Spot/Dots Trials", country: "France", years: "1981 & 1983", era: "cold_war", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6A754E", "#414E32", "#5A412E", "#988D69"], notes: "Tested and rejected by the French Army, yet the 1981 Texunion design served as a base design for German Flecktarn.", links: [{label: "Camopedia France18", url: "https://www.camopedia.org/index.php/File:France18.jpg"}, {label: "Camopedia France19", url: "https://www.camopedia.org/index.php/File:France19.jpg"}] },
+  { id: 138, name: "British Four-Color Desert DPM", country: "United Kingdom", years: "1981 (tested late 1980s)", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#C4B28E", "#9C8462", "#755B40", "#5A432E"], notes: "Tested by British SF but rejected for UK regular issue (which adopted 2-color Desert DPM in 1990); sold/licensed to Iraq, Saudi Arabia, and Kuwait.", links: [{label: "Camopedia Uk42", url: "https://www.camopedia.org/index.php/File:Uk42.jpg"}] },
+  { id: 139, name: "U.S. Army SF 1980s Arctic/Snow M81 Woodland Trial", country: "United States", years: "1980s", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms, Pack Covers", palette: ["#F4F5F6", "#22251E", "#D8D0A8"], notes: "Black and pale yellow M81 shapes on white printed on parkas, over-trousers, and covers; never adopted beyond testing.", links: [{label: "Camopedia USA Archive", url: ""}] },
+  { id: 140, name: "Chinese Early 1980s Experimental Woodland & Parachute 'Fruit' Pattern", country: "China", years: "1981–1989", era: "cold_war", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms, Parachutes", palette: ["#566742", "#8E8362", "#5A432E", "#A8964A"], notes: "Pre-Type 87 experimental PLA SF woodlands plus an unusual parachute-shroud pattern featuring fruit-like shapes (pineapples, pears, apples).", links: [{label: "Camopedia China18", url: "https://www.camopedia.org/index.php/File:China18.jpg"}, {label: "Camopedia China70", url: "https://www.camopedia.org/index.php/File:China70.jpg"}] },
+  { id: 141, name: "Japanese JASDF Six-Color Desert ('Chocolate Chip / Fang') Trial", country: "Japan", years: "c. 1991", era: "modern", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#C4B28E", "#9C8462", "#755B40", "#262420", "#F3F1EC"], notes: "Recoloration of Type 1 'Fang' with black desert chips; tested in 1990s, never operationally deployed.", links: [{label: "Camopedia Japan3", url: "https://www.camopedia.org/index.php/File:Japan3.jpg"}] },
+  { id: 142, name: "Russian Early-1990s Experimental Trials (Sliva, Southern, High-Contrast TTsKO, Purple Amoeba)", country: "Russia", years: "1991–1994", era: "modern", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#6B4E68", "#586942", "#8F8562", "#5D422E"], notes: "Four short-lived/undocumented trials including Sliva ('Plum'), Southern Region arid, 1993 high-contrast TTsKO, and 1994 purple/olive amoeba.", links: [{label: "Camopedia Russia50", url: "https://www.camopedia.org/index.php/File:Russia50.jpg"}, {label: "Camopedia Russia89", url: "https://www.camopedia.org/index.php/File:Russia89.jpg"}] },
+  { id: 143, name: "U.S. Army 1994 MOUT 2-Color & 3-Color Urban Prototypes", country: "United States", years: "1994", era: "modern", status: "prototype", family: "Dazzle / Geometric", domain: "Uniforms", palette: ["#6B7280", "#9CA3AF", "#374151"], notes: "Two 2-color and one 3-color urban combat uniform prototypes evaluated by U.S. Army; showed promise but never adopted.", links: [{label: "Wikipedia Urban Camouflage Archive", url: ""}] },
+  { id: 144, name: "Czech vz. 85 / vz. 91 Era Experimental Trials", country: "Czech Republic", years: "c. 1994", era: "modern", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#586942", "#5D422E", "#8F8562"], notes: "Unadopted trial uniforms linked to late-Cold War / post-split Czech pattern transitions.", links: [{label: "Camopedia Czech Republic Archive", url: ""}] },
+  { id: 145, name: "Albanian 1996 Experimental Vertical Stripe", country: "Albania", years: "1996", era: "modern", status: "prototype", family: "Brushstroke / Lizard", domain: "Uniforms", palette: ["#8E9B78", "#5A432E", "#4A593A", "#6E7852"], notes: "Thick brown, green, and olive vertical stripes on pale green of undetermined origin; never adopted.", links: [{label: "Camopedia Albania Archive", url: ""}] },
+  { id: 146, name: "French FELIN Prototype Spot Pattern", country: "France", years: "1997–2000", era: "modern", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6A754E", "#414E32", "#5A412E", "#988D69"], notes: "Prototype uniform pattern tested for France's FELIN integrated infantry system; never adopted.", links: [{label: "Camopedia France26", url: "https://www.camopedia.org/index.php/File:France26.jpg"}] },
+  { id: 147, name: "USMC MOUT T-Pattern ('T-Block' / 'Urban-T' / Urban Warrior)", country: "United States", years: "1998–1999", era: "modern", status: "prototype", family: "Dazzle / Geometric", domain: "Uniforms, Helmets", palette: ["#6B7280", "#9CA3AF", "#374151", "#D1D5DB"], notes: "Grey architectural T-block BDU & PASGT covers trialed by U.S. Marines (with UK & Dutch troops) during Operation Urban Warrior; never adopted.", links: [{label: "Camopedia Usa43", url: "https://www.camopedia.org/index.php/File:Usa43.jpg"}] },
+  { id: 148, name: "Chinese 1999 Naval Parade Blue Woodland Prototype", country: "China", years: "1999", era: "modern", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#3B5978", "#5A7D9E", "#24384D", "#8EA8C2"], notes: "Worn publicly by PLAN personnel during the 1999 military parade; never officially adopted.", links: [{label: "Camopedia China Archive", url: ""}] },
+  { id: 149, name: "USMC Test Desert MARPAT (w/ Grey) & Urban MARPAT", country: "United States", years: "2000–2002", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#374151", "#6B7280", "#9CA3AF", "#786652"], notes: "Early Desert MARPAT contained grey flecks (dropped 2001); 4-color Urban MARPAT (black, light/med grey, coyote) patented in US 6,805,957 B1 but discarded in 2002.", links: [{label: "Camopedia Usa79", url: "https://www.camopedia.org/index.php/File:Usa79.jpg"}, {label: "Camopedia Usa80", url: "https://www.camopedia.org/index.php/File:Usa80.jpg"}] },
+  { id: 150, name: "U.S. Army Universal Camouflage Trials Finalists (All-Over Brush, Shadowline, Track & 2003 Scorpion)", country: "United States", years: "May 2001–June 2004", era: "modern", status: "prototype", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#8E8362", "#5A6942", "#6B543E", "#A89E82"], notes: "15 evaluations across 4 phases; Shadowline dropped Phase I; All-Over Brush scored best overall; Track & Crye's Scorpion reached Phase IV—all bypassed for untested UCP (Scorpion later became MultiCam & OCP).", links: [{label: "Camopedia Usa45 (Urban Tracks)", url: "https://www.camopedia.org/index.php/File:Usa45.jpg"}] },
+  { id: 151, name: "U.S. DOD Commercial Urban Woodland Test", country: "United States", years: "2000s (unspecified)", era: "modern", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms", palette: ["#4B5563", "#9CA3AF", "#1F2937", "#E5E7EB"], notes: "Off-the-shelf commercial urban woodland tested by DOD and rejected.", links: [{label: "Camopedia Urbanwoodland", url: "https://www.camopedia.org/index.php/File:Urbanwoodland.jpg"}] },
+  { id: 152, name: "German Experimental Desert Flecktarn & Sabre Wüstentarndruck", country: "Germany", years: "Post-1993 / 2004–2010", era: "modern", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#B8A68E", "#8E7A68", "#6B5648"], notes: "Experimental altered-palette desert Flecktarn plus commercial Sabre pinkish-grey/brown dot pattern privately worn by German SF in Afghanistan.", links: [{label: "Camopedia Germany25", url: "https://www.camopedia.org/index.php/File:Germany25.jpg"}, {label: "Camopedia Germany18", url: "https://www.camopedia.org/index.php/File:Germany18.jpg"}] },
+  { id: 153, name: "British PECOC Trial DPM & Hybrid-DPM", country: "United Kingdom", years: "Late 2000s", era: "modern", status: "prototype", family: "Leaf / Woodland", domain: "Uniforms, Gear", palette: ["#9E8472", "#5A6942", "#6B4E38", "#B5A28E"], notes: "20 designs evaluated under Personal Equipment & Common Operational Clothing trials (incl. pinkish-brown combat DPM and 4-color hybrid load-bearing DPM); superseded by MTP in 2010.", links: [{label: "Camopedia Uk48", url: "https://www.camopedia.org/index.php/File:Uk48.jpg"}, {label: "Camopedia Uk43", url: "https://www.camopedia.org/index.php/File:Uk43.jpg"}] },
+  { id: 154, name: "U.S. Army UCP-Delta (UCP-D)", country: "United States", years: "2008–2009", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E9189", "#A6A396", "#6A543E", "#74786E"], notes: "Added coyote brown patches to UCP; field-tested ~6 months by 82nd Airborne & 4th Infantry Division in Afghanistan before being discarded for MultiCam.", links: [{label: "Camopedia Usa48", url: "https://www.camopedia.org/index.php/File:Usa48.jpg"}] },
+  { id: 155, name: "U.S. Special Operations Informal Mirage Pattern", country: "United States", years: "2009", era: "modern", status: "prototype", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93"], notes: "Created by Bulldog Equipment; fielded informally by U.S. Army Rangers and SF in Afghanistan; never standardized.", links: [{label: "Camopedia Mirage", url: "https://www.camopedia.org/index.php/File:Mirage.jpg"}] },
+  { id: 156, name: "NATO SCI-157 Fort Huachuca Urban Trial Suits (Suits 1–11, incl. TNO Fractal Suit 9)", country: "NATO / Netherlands (TNO)", years: "2010–2012", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#8E887E", "#6E6A62", "#A8A298", "#54504A"], notes: "11 four-color suits tested across 36 semi-arid urban scenes; TNO's orientation-free 1/f fractal (Suit 9) achieved the lowest detection probability, while blocky macropatterns (Suits 2–3) performed poorly.", links: [{label: "Suit plates & 36-scene grid in Toet & Hogervorst (2013), Optical Engineering", url: ""}] },
+  { id: 157, name: "Canadian Urban Environment Pattern (CUEPAT)", country: "Canada", years: "2010s", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#6B7280", "#8E9299", "#4B5563"], notes: "Specialized urban camouflage investigated by Canada alongside NATO SCI-157 research; never issued fleet-wide.", links: [{label: "Referenced in Toet & Hogervorst (2013)", url: ""}] },
+  { id: 158, name: "Malaysian STRIDE Tropical Forest Fractal Experimental Textile", country: "Malaysia", years: "2012", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Uniforms", palette: ["#22251E", "#5A432E", "#4A5E3B", "#9A8F6B"], notes: "4-color (black, brown, green, sand) textile iteratively tuned at Malaysia's STRIDE using ImageJ/FracLac box-counting fractal dimension (D_B) and lacunarity (Λ) to match tropical secondary forest.", links: [{label: "Field photographs & binary CIE Lab maps in Ramli et al. (2012)", url: ""}] },
+  { id: 159, name: "U.S. BLM / HyperStealth Dual-Tex Facility Trials (Corona, Tumbleweed, Reztex, etc.)", country: "United States", years: "2003–2015", era: "modern", status: "prototype", family: "Digital / Fractal", domain: "Static Facilities", palette: ["#8E8268", "#6B6450", "#A89E86"], notes: "10 FFT-segmented Dual-Tex patterns field-tested with Timothy O'Neill & Guy Cramer for concealing infrastructure (effective 1/4–1 mile); 3-color Corona standardized, 9 others unstandardized.", links: [{label: "Field & simulation plates in BLM Technical Note 446 (2015)", url: ""}] },
+  { id: 160, name: "Chinese PLA 2018 MultiCam-Style & Type 18 Hybrid Trials", country: "China", years: "2018", era: "modern", status: "prototype", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#9B8F70", "#767B56", "#64533C", "#B8AE93"], notes: "Unapproved PLA whole-force trials (5-color mottled/spatter Type 18 Jungle & Gobi; MultiCam-style shapes later reused in 2021 PAP 21).", links: [{label: "Camopedia PLA-MC18", url: "https://www.camopedia.org/index.php/File:PLA-MC18.png"}, {label: "Camopedia China80", url: "https://www.camopedia.org/index.php/File:China80.png"}] },
+  { id: 161, name: "Canadian CADPAT 'Prototype J'", country: "Canada", years: "2019", era: "modern", status: "prototype", family: "Transitional / Multi-Terrain", domain: "Uniforms", palette: ["#566942", "#768254", "#64533C", "#9B8F70"], notes: "Greener-dominant multi-terrain trial finalist; rejected in favor of browner-balanced CADPAT MT (selected 2021).", links: [{label: "Referenced in CADPAT modernization trials", url: ""}] },
+  { id: 162, name: "Danish M/84 Urban, Dutch Experimental Desert & Vietnamese Low-Emissivity", country: "Denmark / Netherlands / Vietnam", years: "2000s–2020s", era: "modern", status: "prototype", family: "Spotted / Fleck", domain: "Uniforms", palette: ["#6B7280", "#9CA3AF", "#B8A886", "#5A6942"], notes: "Three regional experimental designs never adopted into regular general-issue service (Danish urban M/84 commercialized; Dutch sand/brown/grey desert; PAVN low-emissivity).", links: [{label: "Wikimedia Vietnam Low-Emissivity", url: "https://commons.wikimedia.org/wiki/File:People%27s_Army_of_Vietnam_Experimental_Low_Emissivity_Camouflage.svg"}] }
+];
+
+// Deterministic PRNG for procedural swatch generation
+function mulberry32(a) {
+  return function() {
+    var t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+function drawProceduralSwatch(canvas, family, palette, seed = 42) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const rand = mulberry32(seed);
+  const colors = palette && palette.length ? palette : ["#566742", "#5D422E", "#8F8564", "#22251E"];
+
+  ctx.fillStyle = colors[0];
+  ctx.fillRect(0, 0, w, h);
+
+  if (family === "Dazzle / Geometric") {
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = colors[(i + 1) % colors.length];
+      ctx.beginPath();
+      const x1 = rand() * w * 1.2 - w * 0.1;
+      const y1 = rand() * h * 1.2 - h * 0.1;
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + (rand() - 0.3) * w * 0.9, y1 + (rand() - 0.3) * h * 0.9);
+      ctx.lineTo(x1 + (rand() - 0.3) * w * 0.9, y1 + (rand() - 0.3) * h * 0.9);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (family === "Splinter / Polygonal") {
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = colors[(i % (colors.length - 1)) + 1];
+      ctx.beginPath();
+      const cx = rand() * w;
+      const cy = rand() * h;
+      const sides = 4 + Math.floor(rand() * 3);
+      for (let s = 0; s < sides; s++) {
+        const ang = (s / sides) * Math.PI * 2 + rand() * 0.4;
+        const rad = w * (0.14 + rand() * 0.22);
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = colors[colors.length - 1];
+    ctx.lineWidth = Math.max(1, w / 90);
+    for (let r = 0; r < 45; r++) {
+      const rx = rand() * w;
+      const ry = rand() * h;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + w * 0.02, ry + h * 0.11);
+      ctx.stroke();
+    }
+  } else if (family === "Brushstroke / Lizard") {
+    for (let i = 0; i < 22; i++) {
+      ctx.strokeStyle = colors[(i % (colors.length - 1)) + 1];
+      ctx.lineWidth = w * (0.06 + rand() * 0.08);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const x = rand() * w;
+      const y = rand() * h;
+      ctx.moveTo(x - w * 0.25, y + h * 0.12);
+      ctx.quadraticCurveTo(x, y - h * 0.08, x + w * 0.28, y - h * 0.1);
+      ctx.stroke();
+    }
+  } else if (family === "Tiger Stripe") {
+    for (let i = 0; i < 26; i++) {
+      ctx.strokeStyle = colors[(i % (colors.length - 1)) + 1];
+      ctx.lineWidth = h * (0.04 + rand() * 0.05);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const y = (i / 26) * h + (rand() - 0.5) * 8;
+      ctx.moveTo(-10, y);
+      ctx.bezierCurveTo(w * 0.33, y - h * 0.07, w * 0.66, y + h * 0.07, w + 10, y);
+      ctx.stroke();
+    }
+  } else if (family === "Spotted / Fleck") {
+    const count = Math.floor((w * h) / 65);
+    for (let i = 0; i < count; i++) {
+      ctx.fillStyle = colors[1 + Math.floor(rand() * (colors.length - 1))];
+      const rx = rand() * w;
+      const ry = rand() * h;
+      const rad = w * (0.018 + rand() * 0.032);
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rad, rad * (0.7 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (family === "Raindrop / Linear") {
+    ctx.strokeStyle = colors[1] || "#3B3222";
+    ctx.lineWidth = Math.max(1, w / 95);
+    const count = Math.floor((w * h) / 40);
+    for (let i = 0; i < count; i++) {
+      const rx = rand() * w;
+      const ry = rand() * h;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx, ry + h * (0.04 + rand() * 0.06));
+      ctx.stroke();
+    }
+  } else if (family === "Digital / Fractal") {
+    const grid = 24;
+    const cellW = w / grid;
+    const cellH = h / grid;
+    for (let gx = 0; gx < grid; gx++) {
+      for (let gy = 0; gy < grid; gy++) {
+        const macro = Math.sin(gx * 0.32 + seed) + Math.cos(gy * 0.28 - seed);
+        const noise = (rand() - 0.5) * 1.4;
+        const val = macro + noise;
+        let idx = 0;
+        if (val > 0.7) idx = 1 % colors.length;
+        else if (val > 0.0) idx = 2 % colors.length;
+        else if (val < -0.6) idx = 3 % colors.length;
+        ctx.fillStyle = colors[idx];
+        ctx.fillRect(Math.floor(gx * cellW), Math.floor(gy * cellH), Math.ceil(cellW), Math.ceil(cellH));
+      }
+    }
+  } else if (family === "Transitional / Multi-Terrain") {
+    for (let i = 0; i < 18; i++) {
+      ctx.fillStyle = colors[1 + (i % (colors.length - 1))];
+      ctx.globalAlpha = 0.78;
+      ctx.beginPath();
+      const cx = rand() * w;
+      const cy = rand() * h;
+      ctx.ellipse(cx, cy, w * (0.12 + rand() * 0.16), h * (0.06 + rand() * 0.08), (rand() - 0.5) * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1.0;
+    for (let j = 0; j < 40; j++) {
+      ctx.fillStyle = colors[colors.length - 1];
+      ctx.fillRect(rand() * w, rand() * h, w * 0.025, h * 0.018);
+    }
+  } else {
+    // Leaf / Woodland organic blobs
+    for (let i = 0; i < 16; i++) {
+      ctx.fillStyle = colors[1 + (i % (colors.length - 1))];
+      ctx.beginPath();
+      const cx = rand() * w;
+      const cy = rand() * h;
+      const pts = 7;
+      for (let p = 0; p < pts; p++) {
+        const ang = (p / pts) * Math.PI * 2;
+        const rad = w * (0.12 + rand() * 0.15);
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad * 0.75;
+        if (p === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function wrapLabel(label, maxLen = 16) {
+  if (label.length <= maxLen) return label;
+  const words = label.split(' ');
+  const lines = [];
+  let current = '';
+  for (const w of words) {
+    if ((current + ' ' + w).trim().length <= maxLen) {
+      current = (current + ' ' + w).trim();
+    } else {
+      if (current) lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+// Render Era Deep-Dive Panel
+function renderEraDetail(eraKey) {
+  const data = ERA_METADATA[eraKey];
+  const panel = document.getElementById('era-detail-panel');
+  panel.innerHTML = `
+    <div class="space-y-2">
+      <div class="text-xs font-mono uppercase tracking-wider text-olive-700 font-semibold">Active Paradigm</div>
+      <h4 class="font-serif text-lg font-bold text-sand-900">${data.title}</h4>
+      <div class="flex gap-3 pt-1">
+        <span class="px-2.5 py-1 rounded bg-olive-100 text-olive-800 text-xs font-mono font-semibold">${data.fieldedCount} Fielded</span>
+        <span class="px-2.5 py-1 rounded bg-ochre-100 text-ochre-600 text-xs font-mono font-semibold">${data.protoCount} Prototypes</span>
+      </div>
+      <div class="pt-2">
+        <button onclick="jumpToCatalogEra('${eraKey}')" class="text-xs font-semibold text-olive-700 hover:text-olive-800 underline">
+          Filter Master Catalog to this Era &rarr;
+        </button>
+      </div>
+    </div>
+    <div class="space-y-2">
+      <div class="text-xs font-semibold uppercase tracking-wider text-sand-700">Primary Sensor Threats &amp; Industrial Drivers</div>
+      <p class="text-xs sm:text-sm text-sand-800 leading-relaxed"><strong>Sensors:</strong> ${data.sensorDriver}.</p>
+      <p class="text-xs sm:text-sm text-sand-800 leading-relaxed"><strong>Breakthroughs:</strong> ${data.breakthrough}</p>
+    </div>
+    <div class="bg-white border border-sand-200 rounded-lg p-4 space-y-1.5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-ochre-600">Key Empirical Lesson</div>
+      <p class="text-xs sm:text-sm text-sand-800 leading-relaxed">${data.keyInsight}</p>
+    </div>
+  `;
+
+  document.querySelectorAll('.era-tab-btn').forEach(btn => {
+    if (btn.dataset.era === eraKey) {
+      btn.className = "era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-olive-700 text-white transition";
+    } else {
+      btn.className = "era-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sand-100 text-sand-800 hover:bg-sand-200 transition";
+    }
+  });
+}
+
+function jumpToCatalogEra(eraKey) {
+  document.getElementById('filter-era').value = eraKey;
+  document.getElementById('filter-status').value = 'all';
+  document.getElementById('filter-family').value = 'all';
+  document.getElementById('search-input').value = '';
+  applyCatalogFilters();
+  document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+}
+
+function jumpToCatalogFamily(familyId) {
+  document.getElementById('filter-family').value = familyId;
+  document.getElementById('filter-era').value = 'all';
+  document.getElementById('filter-status').value = 'all';
+  document.getElementById('search-input').value = '';
+  applyCatalogFilters();
+  document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Render Taxonomy Cards
+function renderTaxonomyGrid() {
+  const grid = document.getElementById('taxonomy-grid');
+  grid.innerHTML = '';
+  TAXONOMY_FAMILIES.forEach((fam, idx) => {
+    const count = CATALOG_DATA.filter(item => item.family === fam.id).length;
+    const card = document.createElement('div');
+    card.className = "bg-white border border-sand-200 rounded-xl p-5 shadow-sm flex flex-col justify-between hover:border-olive-600/50 transition";
+    card.innerHTML = `
+      <div class="space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <canvas id="tax-canvas-${idx}" width="64" height="64" class="rounded-lg border border-sand-300 shrink-0 swatch-tile"></canvas>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-mono font-semibold text-olive-700 bg-olive-100 px-2 py-0.5 rounded">${count} Entries</span>
+              <span class="text-[11px] text-sand-700 truncate">${fam.domains}</span>
+            </div>
+            <h3 class="font-serif font-bold text-base text-sand-900 mt-1.5 leading-snug">${fam.name}</h3>
+          </div>
+        </div>
+        <p class="text-xs text-sand-800 leading-relaxed">${fam.mechanism}</p>
+        <p class="text-[11px] text-sand-700 bg-sand-50 px-2.5 py-1.5 rounded border border-sand-200">
+          <strong>Examples:</strong> ${fam.examples}
+        </p>
+      </div>
+      <div class="pt-3 mt-3 border-t border-sand-100 flex justify-end">
+        <button onclick="jumpToCatalogFamily('${fam.id}')" class="text-xs font-semibold text-olive-700 hover:text-olive-800 transition">
+          Filter Catalog (${count}) &rarr;
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+    const canvas = document.getElementById(`tax-canvas-${idx}`);
+    drawProceduralSwatch(canvas, fam.id, fam.palette, 100 + idx * 17);
+  });
+}
+
+// Catalog Filtering & Rendering
+let currentCatalogView = 'table';
+
+function getEraLabel(era) {
+  const map = {
+    ww1: "WWI & Interwar",
+    ww2: "World War II",
+    cold_war: "Cold War",
+    modern: "Modern Era"
+  };
+  return map[era] || era;
+}
+
+function applyCatalogFilters() {
+  const search = document.getElementById('search-input').value.trim().toLowerCase();
+  const status = document.getElementById('filter-status').value;
+  const era = document.getElementById('filter-era').value;
+  const family = document.getElementById('filter-family').value;
+
+  const filtered = CATALOG_DATA.filter(item => {
+    if (status !== 'all' && item.status !== status) return false;
+    if (era !== 'all' && item.era !== era) return false;
+    if (family !== 'all' && item.family !== family) return false;
+    if (search) {
+      const hay = `${item.name} ${item.country} ${item.years} ${item.family} ${item.domain} ${item.notes}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('catalog-count-badge').textContent = `Showing ${filtered.length} of ${CATALOG_DATA.length} entries`;
+  renderCatalogTable(filtered);
+  renderCatalogCards(filtered);
+}
+
+function renderCatalogTable(items) {
+  const tbody = document.getElementById('catalog-tbody');
+  tbody.innerHTML = '';
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-sand-700">No camouflage entries matched your filter criteria. Try resetting filters.</td></tr>`;
+    return;
+  }
+
+  items.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.className = "hover:bg-sand-50/90 cursor-pointer transition";
+    tr.onclick = () => openDetailModal(item.id);
+    const statusBadge = item.status === 'fielded'
+      ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-olive-100 text-olive-800">Fielded</span>`
+      : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ochre-100 text-ochre-600">Prototype</span>`;
+
+    tr.innerHTML = `
+      <td class="py-2.5 px-3">
+        <canvas id="tbl-sw-${item.id}" width="38" height="38" class="rounded border border-sand-300"></canvas>
+      </td>
+      <td class="py-2.5 px-3 font-medium text-sand-900">
+        <div>${item.name}</div>
+        <div class="text-[11px] text-sand-700 font-normal line-clamp-1">${item.notes}</div>
+      </td>
+      <td class="py-2.5 px-3 text-sand-800 whitespace-nowrap">${item.country}</td>
+      <td class="py-2.5 px-3 text-sand-700 font-mono text-xs whitespace-nowrap">${item.years}</td>
+      <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+      <td class="py-2.5 px-3 text-xs text-sand-800">
+        <div class="font-medium">${item.family}</div>
+        <div class="text-[11px] text-sand-700">${item.domain}</div>
+      </td>
+      <td class="py-2.5 px-3 text-right whitespace-nowrap">
+        <button class="px-2.5 py-1 rounded bg-sand-100 hover:bg-olive-700 hover:text-white text-xs font-medium text-sand-800 transition">Inspect</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    const canvas = document.getElementById(`tbl-sw-${item.id}`);
+    drawProceduralSwatch(canvas, item.family, item.palette, item.id * 31);
+  });
+}
+
+function renderCatalogCards(items) {
+  const container = document.getElementById('catalog-cards-wrapper');
+  container.innerHTML = '';
+  if (items.length === 0) {
+    container.innerHTML = `<div class="col-span-full py-8 text-center text-sand-700 text-sm">No camouflage entries matched your filter criteria.</div>`;
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement('div');
+    card.className = "bg-sand-50 border border-sand-200 rounded-xl p-4 hover:border-olive-600 cursor-pointer transition flex flex-col justify-between";
+    card.onclick = () => openDetailModal(item.id);
+    const statusBadge = item.status === 'fielded'
+      ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-olive-100 text-olive-800">Fielded</span>`
+      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-ochre-100 text-ochre-600">Prototype</span>`;
+
+    card.innerHTML = `
+      <div class="space-y-2.5">
+        <div class="flex items-start gap-3">
+          <canvas id="crd-sw-${item.id}" width="56" height="56" class="rounded-lg border border-sand-300 shrink-0"></canvas>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              ${statusBadge}
+              <span class="text-[10px] font-mono text-sand-700">${getEraLabel(item.era)}</span>
+            </div>
+            <h4 class="font-serif font-bold text-sm text-sand-900 mt-1 line-clamp-2 leading-snug">${item.name}</h4>
+          </div>
+        </div>
+        <div class="text-[11px] text-sand-700 flex flex-wrap gap-x-3 gap-y-0.5">
+          <span><strong>Origin:</strong> ${item.country}</span>
+          <span><strong>Years:</strong> ${item.years}</span>
+        </div>
+        <p class="text-xs text-sand-800 line-clamp-2 leading-relaxed">${item.notes}</p>
+      </div>
+      <div class="pt-2.5 mt-2.5 border-t border-sand-200 flex items-center justify-between text-[11px]">
+        <span class="font-medium text-olive-800">${item.family}</span>
+        <span class="text-sand-700 font-semibold">Inspect &rarr;</span>
+      </div>
+    `;
+    container.appendChild(card);
+    const canvas = document.getElementById(`crd-sw-${item.id}`);
+    drawProceduralSwatch(canvas, item.family, item.palette, item.id * 31);
+  });
+}
+
+function openDetailModal(id) {
+  const item = CATALOG_DATA.find(x => x.id === id);
+  if (!item) return;
+
+  const statusBadge = document.getElementById('modal-status-badge');
+  if (item.status === 'fielded') {
+    statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-olive-100 text-olive-800";
+    statusBadge.textContent = "Fielded Operational System";
+  } else {
+    statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-ochre-100 text-ochre-600";
+    statusBadge.textContent = "Experimental / Trial / Unadopted Prototype";
+  }
+
+  document.getElementById('modal-era-badge').textContent = getEraLabel(item.era);
+  document.getElementById('modal-title').textContent = item.name;
+  document.getElementById('modal-country').textContent = item.country;
+  document.getElementById('modal-years').textContent = item.years;
+  document.getElementById('modal-family').textContent = item.family;
+  document.getElementById('modal-domain').textContent = item.domain;
+  document.getElementById('modal-notes').textContent = item.notes;
+
+  const linksDiv = document.getElementById('modal-links');
+  linksDiv.innerHTML = '';
+  item.links.forEach(lnk => {
+    if (lnk.url) {
+      const a = document.createElement('a');
+      a.href = lnk.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-olive-700 text-white hover:bg-olive-800 font-medium transition";
+      a.innerHTML = `<span>${lnk.label}</span> <span>&#8599;</span>`;
+      linksDiv.appendChild(a);
+    } else {
+      const span = document.createElement('span');
+      span.className = "inline-flex items-center px-3 py-1.5 rounded-lg bg-sand-100 border border-sand-300 text-sand-700";
+      span.textContent = lnk.label;
+      linksDiv.appendChild(span);
+    }
+  });
+
+  const modalCanvas = document.getElementById('modal-swatch-canvas');
+  drawProceduralSwatch(modalCanvas, item.family, item.palette, item.id * 31);
+
+  document.getElementById('detail-modal').classList.remove('hidden');
+}
+
+// Initialize Charts
+let psychophysicsChartInstance = null;
+
+function initCharts() {
+  const tooltipConfig = {
+    backgroundColor: '#24221E',
+    titleFont: { family: 'Inter', size: 12 },
+    bodyFont: { family: 'Inter', size: 12 },
+    padding: 10,
+    cornerRadius: 6
+  };
+
+  // 1. Era & Status Stacked Bar
+  const ctxEra = document.getElementById('eraStatusChart').getContext('2d');
+  new Chart(ctxEra, {
+    type: 'bar',
+    data: {
+      labels: ['WWI & Interwar (1914–38)', 'World War II (1939–45)', 'Cold War (1946–90)', 'Modern Era (1991–2026)'].map(l => wrapLabel(l, 16)),
+      datasets: [
+        {
+          label: 'Fielded Operational (120)',
+          data: [15, 23, 40, 42],
+          backgroundColor: '#3A4A31',
+          borderRadius: 4
+        },
+        {
+          label: 'Experimental / Prototype (42)',
+          data: [3, 4, 15, 20],
+          backgroundColor: '#9A6B2F',
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const keys = ['ww1', 'ww2', 'cold_war', 'modern'];
+          jumpToCatalogEra(keys[idx]);
+        }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 11 }, color: '#3D3A33' } },
+        tooltip: tooltipConfig
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#3D3A33' } },
+        y: { stacked: true, beginAtZero: true, grid: { color: '#E5E1D8' }, ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#5C584F' } }
+      }
+    }
+  });
+
+  // 2. Structural Family Distribution Horizontal Bar
+  const famCounts = TAXONOMY_FAMILIES.map(f => ({
+    id: f.id,
+    label: f.name,
+    count: CATALOG_DATA.filter(c => c.family === f.id).length
+  })).sort((a, b) => b.count - a.count);
+
+  const ctxFam = document.getElementById('familyDistChart').getContext('2d');
+  new Chart(ctxFam, {
+    type: 'bar',
+    data: {
+      labels: famCounts.map(f => wrapLabel(f.label, 18)),
+      datasets: [{
+        label: 'Cataloged Entries',
+        data: famCounts.map(f => f.count),
+        backgroundColor: '#4A5D3F',
+        hoverBackgroundColor: '#9A6B2F',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (e, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          jumpToCatalogFamily(famCounts[idx].id);
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: tooltipConfig
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#E5E1D8' }, ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#5C584F' } },
+        y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 }, color: '#24221E' } }
+      }
+    }
+  });
+
+  // 3. St. Gaudens 1918 Concealment Weights Doughnut
+  const ctxStG = document.getElementById('stGaudensChart').getContext('2d');
+  new Chart(ctxStG, {
+    type: 'doughnut',
+    data: {
+      labels: ['Proper Site Selection (45%)', 'Camouflage Discipline (20%)', 'Proper Net Erection (20%)', 'Camouflage Paint / Material (15%)'],
+      datasets: [{
+        data: [45, 20, 20, 15],
+        backgroundColor: ['#3A4A31', '#6E7D52', '#9A6B2F', '#C4B38E'],
+        borderColor: '#FFFFFF',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '58%',
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: 'Inter', size: 11 }, color: '#24221E', boxWidth: 12 } },
+        tooltip: tooltipConfig
+      }
+    }
+  });
+
+  // 4. Psychophysics Metric Chart
+  renderPsychophysicsChart('beta');
+}
+
+function renderPsychophysicsChart(metric) {
+  const ctx = document.getElementById('psychophysicsChart').getContext('2d');
+  const subtitle = document.getElementById('science-chart-subtitle');
+  if (psychophysicsChartInstance) {
+    psychophysicsChartInstance.destroy();
+  }
+
+  let config = {};
+  if (metric === 'beta') {
+    subtitle.textContent = "Natural scenes average β = 1.08 (n = 1,176 photos). Keeping |Δβ| < 0.2 suppresses preattentive pop-out.";
+    config = {
+      type: 'bar',
+      data: {
+        labels: ['Natural Scenes Avg (1,176 Photos)', 'Pop-Out Lower Bound (β - 0.2)', 'Pop-Out Upper Bound (β + 0.2)'],
+        datasets: [{
+          label: 'Fourier Amplitude Slope (β)',
+          data: [1.08, 0.88, 1.28],
+          backgroundColor: ['#3A4A31', '#9A6B2F', '#9A6B2F'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 1.5, grid: { color: '#E5E1D8' }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+        }
+      }
+    };
+  } else if (metric === 'marpat') {
+    subtitle.textContent = "USMC Expeditionary Fighting Vehicle trials (Billock et al., 2008): MARPAT vs. single-scale NATO baseline.";
+    config = {
+      type: 'bar',
+      data: {
+        labels: ['Single-Scale NATO Baseline', 'MARPAT Dual-Scale Detection', 'MARPAT Post-Detection Recognition'],
+        datasets: [{
+          label: 'Relative Human Search Time Multiplier (x)',
+          data: [1.0, 2.5, 3.0],
+          backgroundColor: ['#8E8362', '#3A4A31', '#4A5D3F'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 3.5, grid: { color: '#E5E1D8' }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+        }
+      }
+    };
+  } else {
+    subtitle.textContent = "U.S. Patent 6,805,957 B1 limits wet-fabric CIE L* darkening to 17–28% to prevent dark silhouettes.";
+    config = {
+      type: 'bar',
+      data: {
+        labels: ['MARPAT Spec Min Drop', 'MARPAT Spec Max Drop', 'Untreated Cotton Darkening (~45%)'],
+        datasets: [{
+          label: 'Wet-State CIE L* Lightness Drop (%)',
+          data: [17, 28, 45],
+          backgroundColor: ['#4A5D3F', '#3A4A31', '#9A6B2F'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 55, grid: { color: '#E5E1D8' }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+        }
+      }
+    };
+  }
+
+  psychophysicsChartInstance = new Chart(ctx, config);
+}
+
+// Event Listeners
+document.addEventListener('DOMContentLoaded', () => {
+  renderEraDetail('ww1');
+  renderTaxonomyGrid();
+  applyCatalogFilters();
+  initCharts();
+
+  document.querySelectorAll('.era-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderEraDetail(btn.dataset.era));
+  });
+
+  document.getElementById('search-input').addEventListener('input', applyCatalogFilters);
+  document.getElementById('filter-status').addEventListener('change', applyCatalogFilters);
+  document.getElementById('filter-era').addEventListener('change', applyCatalogFilters);
+  document.getElementById('filter-family').addEventListener('change', applyCatalogFilters);
+
+  document.getElementById('reset-filters-btn').addEventListener('click', () => {
+    document.getElementById('search-input').value = '';
+    document.getElementById('filter-status').value = 'all';
+    document.getElementById('filter-era').value = 'all';
+    document.getElementById('filter-family').value = 'all';
+    applyCatalogFilters();
+  });
+
+  document.querySelectorAll('.quick-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('filter-status').value = btn.dataset.qstatus;
+      document.getElementById('filter-era').value = btn.dataset.qera;
+      document.getElementById('filter-family').value = 'all';
+      document.getElementById('search-input').value = btn.dataset.qsearch;
+      applyCatalogFilters();
+    });
+  });
+
+  document.getElementById('view-table-btn').addEventListener('click', () => {
+    currentCatalogView = 'table';
+    document.getElementById('catalog-table-wrapper').classList.remove('hidden');
+    document.getElementById('catalog-cards-wrapper').classList.add('hidden');
+    document.getElementById('view-table-btn').className = "px-2.5 py-1 rounded bg-olive-700 text-white font-medium";
+    document.getElementById('view-cards-btn').className = "px-2.5 py-1 rounded bg-sand-100 text-sand-800 font-medium hover:bg-sand-200";
+  });
+
+  document.getElementById('view-cards-btn').addEventListener('click', () => {
+    currentCatalogView = 'cards';
+    document.getElementById('catalog-table-wrapper').classList.add('hidden');
+    document.getElementById('catalog-cards-wrapper').classList.remove('hidden');
+    document.getElementById('view-cards-btn').className = "px-2.5 py-1 rounded bg-olive-700 text-white font-medium";
+    document.getElementById('view-table-btn').className = "px-2.5 py-1 rounded bg-sand-100 text-sand-800 font-medium hover:bg-sand-200";
+  });
+
+  document.getElementById('science-metric-select').addEventListener('change', (e) => {
+    renderPsychophysicsChart(e.target.value);
+  });
+
+  document.getElementById('close-modal-btn').addEventListener('click', () => {
+    document.getElementById('detail-modal').classList.add('hidden');
+  });
+
+  document.getElementById('detail-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'detail-modal') {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+  });
+});
+</script>
+</body>
+</html>
